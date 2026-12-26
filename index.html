@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Forge</title>
+<meta name="theme-color" content="#111316">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0f12);--ink:light-dark(#111316,#f2f3f5);--mut:light-dark(#5b6270,#9aa2b1);--card:light-dark(#f2f4f6,#171a1f);--card2:light-dark(#e6e9ee,#20242b);--line:light-dark(#dde1e7,#2a2f37);--acc:#ff4f1f;--acc2:light-dark(#d93a0e,#ff7a52);--steel:light-dark(#2563a8,#6aa6e8);--ok:light-dark(#15803d,#4ade80);--warn:light-dark(#b45309,#fbbf24)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:150px}
+h1,h2,h3,.disp{font-family:"Barlow Condensed",Impact,sans-serif;line-height:1.05;margin:0;letter-spacing:.2px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+a{color:var(--steel)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{max-width:1000px;margin:0 auto;padding:0 16px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:#111316;color:#fff;padding:18px 0 22px;position:relative;overflow:hidden}
+.top::after{content:"";position:absolute;right:-80px;top:-120px;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,#ff4f1f 0,#ff4f1f55 45%,transparent 70%);pointer-events:none}
+.top main{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center}
+.brand{font-size:15px;color:#c9ced8;display:flex;gap:8px;align-items:center}
+.brand b{font-family:"Barlow Condensed";font-size:20px;color:#fff;letter-spacing:.5px}
+.sync{font-size:12px;color:#9aa2b1}
+.top h1{font-size:clamp(34px,7vw,52px);margin-top:10px}
+.top .sub{color:#d6dae2;margin:6px 0 0;font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chip{font-size:13px;padding:4px 10px;border-radius:99px;background:#ffffff1a;color:#fff}
+.chip.hot{background:var(--acc);color:#fff;font-weight:600}
+.fig{width:120px;height:150px}
+@media(max-width:520px){.fig{width:84px;height:110px}}
+</style>
+<header class="top">
+ <main>
+  <div>
+   <div class="brand"><b>FORGE</b><span id="sync" class="sync">Loading your data…</span></div>
+   <h1 id="heroTitle">Today</h1>
+   <p class="sub" id="heroSub"></p>
+   <div class="chips" id="heroChips"></div>
+  </div>
+  <svg class="fig" viewBox="0 0 120 150" aria-hidden="true">
+   <line x1="10" y1="146" x2="110" y2="146" stroke="#ffffff55" stroke-width="2"/>
+   <g stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none">
+    <path d="M44 144 L52 104 L60 72"/><path d="M76 144 L68 104 L60 72"/>
+    <path d="M60 72 L60 34"/><path d="M60 34 L52 8"/><path d="M60 34 L70 6"/>
+   </g>
+   <circle cx="60" cy="88" r="10" fill="#ff4f1f"/>
+  </svg>
+ </main>
+</header>
+
+<style>
+.view{display:none;padding-top:18px}.view.on{display:block}
+.sec{margin:22px 0 10px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.sec h2{font-size:28px}
+.muted{color:var(--mut);font-size:14px}
+.card{background:var(--card);border-radius:16px;padding:16px;margin:10px 0}
+.rings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ring{background:var(--card);border-radius:16px;padding:12px;text-align:center}
+.ring svg{width:76px;height:76px;display:block;margin:0 auto}
+.ring b{font-family:"Barlow Condensed";font-size:24px;display:block;margin-top:4px}
+.ring span{font-size:13px;color:var(--mut)}
+.nudge{border-left:5px solid var(--acc);background:var(--card);border-radius:12px;padding:12px 14px;margin:8px 0;font-size:15px}
+.nudge.coach{border-color:var(--steel)}
+.nudge.good{border-color:var(--ok)}
+.btn{background:var(--acc);color:#fff;font-weight:700;padding:12px 18px;border-radius:12px;min-height:44px}
+.btn.ghost{background:var(--card2);color:var(--ink)}
+.btn.sm{padding:8px 12px;font-size:14px;min-height:40px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+select,input[type=number],input[type=text]{background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:9px 10px;font-size:16px;min-height:44px}
+</style>
+
+<main>
+<section class="view on" id="v-today">
+ <div class="rings" id="rings"></div>
+ <div id="nudges"></div>
+ <div class="sec"><h2 id="sessTitle">Session</h2><div class="row"><label class="muted" for="pick">Session</label><select id="pick"></select></div></div>
+ <div id="sessBody"></div>
+</section>
+
+<style>
+.ex{background:var(--card);border-radius:16px;padding:16px;margin:12px 0;border:2px solid transparent}
+.ex.done{border-color:var(--ok)}
+.ex header{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.ex h3{font-size:24px}
+.lvl{font:700 13px Inter;background:var(--ink);color:var(--bg);border-radius:8px;padding:3px 8px;white-space:nowrap}
+.track{font-size:13px;color:var(--acc2);font-weight:600}
+.rx{font-weight:600;margin:6px 0 2px}
+.cue{color:var(--mut);font-size:14px;margin:4px 0 8px}
+.warn{background:light-dark(#fff4e5,#2b1f0f);color:var(--warn);border-radius:10px;padding:8px 10px;font-size:14px;margin:8px 0}
+.sets{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px;margin:10px 0}
+.sets label{font-size:12px;color:var(--mut);display:grid;gap:3px}
+.sets input{width:100%;text-align:center;font-weight:700}
+.sets input.hit{border-color:var(--ok);background:light-dark(#ecfdf3,#0f2418)}
+.rate{display:flex;gap:6px;flex-wrap:wrap}
+.rate button{padding:8px 12px;border-radius:99px;background:var(--card2);font-size:14px;min-height:40px}
+.rate button.on{background:var(--ink);color:var(--bg);font-weight:600}
+.exfoot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+.steps{list-style:none;margin:8px 0 0;padding:0}
+.steps li{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.steps input[type=checkbox]{width:24px;height:24px;accent-color:var(--acc);flex:none}
+.steps span{flex:1}
+.steps a{font-size:13px;white-space:nowrap}
+.locked{opacity:.65}
+.finish{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+</style>
+
+<section class="view" id="v-skills">
+ <div class="sec"><h2>Goal skills</h2><span class="muted">Tap a level to see the move</span></div>
+ <div class="goals" id="goals"></div>
+ <div id="trees"></div>
+ <div class="card"><h3 style="font-size:22px">Endgame</h3><p class="muted">These open once your ladders reach the top: one-arm pull-up, 90° push-up, back lever, maltese, iron cross (rings), victorian. Your front lever and planche ladders unlock automatically once your pull-ups and push-ups are strong enough.</p></div>
+</section>
+<style>
+.goals{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.goal{background:var(--card);border-radius:14px;padding:12px}
+.goal b{font-family:"Barlow Condensed";font-size:21px;display:block}
+.bar{height:8px;background:var(--card2);border-radius:99px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:99px}
+.tree{background:var(--card);border-radius:16px;padding:14px;margin:12px 0}
+.tree h3{font-size:22px;display:flex;justify-content:space-between;gap:8px}
+.nodes{display:flex;gap:0;align-items:center;overflow-x:auto;padding:12px 2px 6px;scroll-snap-type:x proximity}
+.node{flex:none;width:40px;height:40px;border-radius:50%;border:2.5px solid var(--line);background:var(--bg);font:700 14px Inter;display:grid;place-items:center;scroll-snap-align:center}
+.node.past{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.node.cur{background:var(--acc);color:#fff;border-color:var(--acc);box-shadow:0 0 0 5px #ff4f1f33}
+.link{flex:none;width:18px;height:3px;background:var(--line)}
+.link.past{background:var(--ink)}
+.info{font-size:14px;margin-top:8px}
+.info b{font-size:16px}
+</style>
+
+<section class="view" id="v-fuel">
+ <div class="fuelTop">
+  <div class="card bigring" id="bigring"></div>
+  <div class="card"><h3 style="font-size:22px">Quick add</h3><p class="muted">Tap to add to today. Amounts are cooked weight.</p><div class="foods" id="foods"></div>
+   <form class="row" id="customF" style="margin-top:10px"><input type="text" id="cName" placeholder="Food" style="flex:2" aria-label="Food name"><input type="number" id="cG" placeholder="g protein" inputmode="decimal" style="flex:1;width:90px" aria-label="Grams of protein"><button class="btn sm">Add</button></form>
+  </div>
+ </div>
+ <div class="sec"><h2>Today's log</h2><span class="muted" id="fuelDate"></span></div>
+ <div id="foodLog"></div>
+ <div class="sec"><h2>Last 14 days</h2><span class="muted">Target line at your daily goal</span></div>
+ <div class="card" id="pbars"></div>
+ <div class="card"><h3 style="font-size:22px">Your protein target: 130 g a day</h3>
+  <p>At 68 kg, aiming for about 1.9 g per kg of body weight (research supports 1.6 to 2.2 g/kg for building muscle) works out to <b>130 g a day, or 910 g a week</b>. You're at about 93 g a day now (648 g a week), so the gap is roughly <b>37 g a day</b>. That's about 3 eggs plus 60 g more chicken.</p>
+  <p class="muted">Spread it over 4 meals of 30 to 40 g, with one within 2 hours after training. For more definition, keep calories close to maintenance or slightly under, and judge progress by your waist measurement and photos, not just the scale. If your waist hasn't gone down after 3 weeks, cut about 200 kcal a day, mostly from snacks and oils, and keep protein the same.</p>
+ </div>
+</section>
+<style>
+.fuelTop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:10px}
+@media(max-width:700px){.fuelTop{grid-template-columns:minmax(0,1fr)}}
+.bigring{text-align:center;display:grid;place-items:center}
+.bigring svg{width:190px;height:190px}
+.foods{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:8px}
+.foods button{background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;text-align:left;min-height:52px;font-size:14px}
+.foods button b{display:block;font-size:16px;color:var(--acc2)}
+.flog{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--card);border-radius:12px;margin:6px 0}
+.flog button{width:40px;height:40px;border-radius:10px;background:var(--card2)}
+.pb{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;align-items:end;height:150px;position:relative}
+.pb div{background:var(--steel);border-radius:5px 5px 0 0;min-height:2px}
+.pb div.hit{background:var(--acc)}
+.pbl{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;font-size:11px;color:var(--mut);text-align:center;margin-top:4px}
+.goalLine{position:absolute;left:0;right:0;border-top:2px dashed var(--ink);opacity:.5}
+</style>
+
+<section class="view" id="v-prog">
+ <div class="sec"><h2>Consistency</h2><span class="muted">Last 8 weeks · orange = session · blue = mobility only</span></div>
+ <div class="card"><div class="heat" id="heat"></div></div>
+ <div class="sec"><h2>Check-in</h2><span class="muted">Do this every Friday, plus on test days</span></div>
+ <form class="card checkin" id="checkF">
+  <label>Weight kg<input type="number" step="0.1" id="ck-weight" inputmode="decimal"></label>
+  <label>Waist cm (at navel)<input type="number" step="0.5" id="ck-waist" inputmode="decimal"></label>
+  <label>Max pull-ups<input type="number" id="ck-pullups" inputmode="numeric"></label>
+  <label>Max push-ups<input type="number" id="ck-pushups" inputmode="numeric"></label>
+  <label>Best handstand hold (s)<input type="number" id="ck-hs" inputmode="numeric"></label>
+  <label>Front split, cm from floor<input type="number" id="ck-front" inputmode="numeric"></label>
+  <label>Middle split, cm from floor<input type="number" id="ck-mid" inputmode="numeric"></label>
+  <button class="btn" style="align-self:end">Save check-in</button>
+ </form>
+ <div class="charts" id="charts"></div>
+ <div class="sec"><h2>Level-ups</h2></div>
+ <div id="lvlLog"></div>
+</section>
+<style>
+.heat{display:grid;grid-template-columns:auto repeat(8,minmax(0,1fr));gap:4px;font-size:11px;color:var(--mut)}
+.heat i{aspect-ratio:1;border-radius:4px;background:var(--card2);display:block}
+.heat i.s{background:var(--acc)}.heat i.m{background:var(--steel)}.heat i.t{outline:2px solid var(--ink)}
+.checkin{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.checkin label{font-size:13px;color:var(--mut);display:grid;gap:4px}
+.charts{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px}
+.chart{background:var(--card);border-radius:16px;padding:14px}
+.chart h3{font-size:20px}
+.chart svg{width:100%;height:150px;display:block;margin-top:6px}
+.chart .big{font-family:"Barlow Condensed";font-size:30px;font-weight:700}
+.lu{display:flex;gap:10px;padding:10px 14px;background:var(--card);border-radius:12px;margin:6px 0;font-size:15px}
+.lu b{color:var(--acc2)}
+</style>
+
+<section class="view" id="v-plan">
+ <div class="sec"><h2>Your week</h2><span class="muted">Sessions are 60 min, at the park at 5:30 am, before your swim</span></div>
+ <div class="week" id="week"></div>
+ <div class="sec"><h2>Phases</h2></div>
+ <div class="phases">
+  <div class="ph"><b>Dec 29 – Jan 12</b><span>Park phase</span><p>Bars, grass and bands only. Week 1 also calibrates your starting levels.</p></div>
+  <div class="ph"><b>From Jan 13</b><span>Gym phase</span><p>Squat, Romanian deadlift (RDL), dumbbell press and lat pulldown are added to build strength. Calisthenics still comes first.</p></div>
+  <div class="ph"><b>Every 4th week</b><span>Deload + test</span><p>One less set on everything. Friday is test day: log your max reps and holds.</p></div>
+ </div>
+ <div class="sec"><h2>How it adapts</h2></div>
+ <div class="card rules">
+  <p><b>Level up.</b> Every move has a rep or hold range, like 4 × 5–8. Hit the top of the range on every set in 2 sessions and the app moves you up a level. If you rate it Easy while hitting the top, you level up straight away.</p>
+  <p><b>Level down.</b> If you fall short of the bottom of the range on half your sets in 2 sessions, the app drops you back a level so your form stays clean.</p>
+  <p><b>Gym lifts.</b> Hit the top of the reps on every set and the weight goes up by 2.5 kg, or 5 kg for squats and RDLs.</p>
+  <p><b>Unlocks.</b> Front lever opens when you reach 8–12 pull-ups. Planche opens when you reach pseudo-planche push-ups.</p>
+  <p><b>Accountability.</b> The Today screen flags missed sessions, protein shortfalls, moves that are close to levelling up and moves that are stuck. Turn on notifications below so you get an alert when your rest timer ends, even with the screen off.</p>
+ </div>
+ <div class="card warnc"><h3 style="font-size:22px">Backflip safety</h3><p>Levels 1–4 are drills you can do alone on grass. From level 5, the backflip itself, <b>you need a spotter who knows how to spot a backflip</b> (one hand on your lower back, one under your thighs) and soft grass, and you only go when you're fresh. The app won't unlock those levels until you confirm the checklist. Never practise flips on concrete, when tired, or straight after heavy leg work. A single lesson at a parkour or trampoline gym is the safest way to learn your first flip, if you ever get the chance.</p></div>
+ <div class="card"><h3 style="font-size:22px">Notifications</h3><p class="muted">Lets the app alert you when rest is over, even with your screen locked.</p><button class="btn ghost sm" id="notifBtn">Turn on notifications</button> <span id="notifMsg" class="muted"></span></div>
+ <div class="card"><h3 style="font-size:22px">Your data</h3><p class="muted">Everything is stored on this phone only. Save a backup file every few weeks, and before you change or reset your phone.</p><div class="row"><button class="btn ghost sm" id="expData">Download backup</button><label class="btn ghost sm" for="impFile" style="display:inline-grid;place-items:center">Restore backup</label><input type="file" id="impFile" accept="application/json,.json" hidden><button class="btn ghost sm" id="copyData">Copy as text</button></div><span id="copyMsg" class="muted"></span></div>
+</section>
+<style>
+.week{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.wd{background:var(--card);border-radius:14px;padding:12px}
+.wd b{font-family:"Barlow Condensed";font-size:22px;display:block}
+.wd span{font-size:13px;color:var(--mut)}
+.wd.train{border-top:5px solid var(--acc)}
+.wd.rest{border-top:5px solid var(--steel)}
+.phases{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.ph{background:var(--card);border-radius:14px;padding:14px}
+.ph b{font-family:"Barlow Condensed";font-size:22px;display:block}
+.ph span{color:var(--acc2);font-weight:600;font-size:14px}
+.ph p{margin:6px 0 0;font-size:14px;color:var(--mut)}
+.rules p{margin:0 0 10px}
+.warnc{border-left:5px solid var(--warn)}
+</style>
+</main>
+
+<style>
+.timer{position:fixed;left:50%;transform:translateX(-50%);bottom:78px;width:min(560px,calc(100% - 24px));background:#111316;color:#fff;border-radius:16px;padding:10px 14px;display:none;align-items:center;gap:10px;z-index:20;box-shadow:0 10px 30px #0006}
+.timer.on{display:flex}
+.timer .t{font-family:"Barlow Condensed";font-size:34px;font-weight:700;min-width:84px}
+.timer .lab{flex:1;font-size:13px;color:#c9ced8}
+.timer button{background:#ffffff22;color:#fff;border-radius:10px;padding:8px 10px;min-height:40px;font-size:14px}
+.tbar{position:absolute;left:0;bottom:0;height:4px;background:var(--acc);border-radius:0 0 16px 16px}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;background:light-dark(#ffffffee,#0d0f12ee);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));z-index:19;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{padding:10px 2px 12px;font-size:12px;color:var(--mut);display:grid;justify-items:center;gap:3px;min-height:60px}
+nav.tabs button svg{width:22px;height:22px}
+nav.tabs button.on{color:var(--acc2);font-weight:700}
+.modal{position:fixed;inset:0;background:#000a;display:none;place-items:center;z-index:30;padding:16px}
+.modal.on{display:grid}
+.mbox{background:var(--bg);border-radius:20px;padding:22px;max-width:480px;width:100%;max-height:85vh;overflow:auto}
+.mbox h2{font-size:34px}
+.up{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.up i{font-style:normal;font-weight:800;color:var(--acc2);font-size:20px}
+.burst{animation:pop .5s ease-out}
+@keyframes pop{0%{transform:scale(.7);opacity:0}100%{transform:scale(1);opacity:1}}
+</style>
+<div class="timer" id="timer" role="status" aria-live="polite"><span class="t" id="tT">1:30</span><span class="lab" id="tL">Rest</span><button id="tAdd">+30s</button><button id="tSkip">Skip</button><span class="tbar" id="tBar"></span></div>
+<nav class="tabs" id="tabs">
+ <button data-v="today" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h3l2-6 4 12 2-6h5"/></svg>Today</button>
+ <button data-v="skills"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="18" r="2.5"/><circle cx="12" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M7.5 16 11 8M13 8l3.5 8"/></svg>Skills</button>
+ <button data-v="fuel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3c4 4 6 7 6 10a6 6 0 0 1-12 0c0-3 2-6 6-10z"/></svg>Protein</button>
+ <button data-v="prog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Progress</button>
+ <button data-v="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Plan</button>
+</nav>
+<div class="modal" id="modal"><div class="mbox" id="mbox"></div></div>
+
+<script>
+{
+const START="2026-12-29", GYM="2027-01-13", TARGET=130, LS="forge-v1";
+const yt=q=>"https://www.youtube.com/results?search_query="+encodeURIComponent(q);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parse=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
+const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)};
+const today=()=>ymd(new Date());
+const DN=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const weekNo=s=>Math.floor((parse(s)-parse(START))/864e5/7)+1;
+const isDeload=s=>{const w=weekNo(s);return w>0&&w%4===0};
+const gymOn=s=>s>=GYM;
+
+/* level: [name, sets, lo, hi, unit(r|s|rs = reps per side), video query, cue, flag] */
+const T={
+ hs:{name:"Handstand",short:"Handstand",rest:60,lv:[
+  ["Wall plank hold",3,20,40,"s","FitnessFAQs wall plank handstand","Feet on the wall, hands walk in. Push the floor away, squeeze glutes, ribs tucked."],
+  ["Chest-to-wall handstand",4,20,45,"s","chest to wall handstand tutorial","Belly to wall, hands 10–20 cm from it. Straight line from wrists to toes, shoulders pushed to ears."],
+  ["Chest-to-wall + shoulder taps",4,30,60,"s","chest to wall handstand shoulder taps","Hold 30–60 s and add 4–6 slow taps a side without your hips swinging."],
+  ["Kick-ups + cartwheel bail (grass)",6,5,15,"s","handstand kick up cartwheel bail tutorial","Learn the bail first: step out sideways. Kick up with control and use your fingers to balance."],
+  ["Freestanding handstand",6,10,20,"s","freestanding handstand balance fingers tutorial","Fingers press when you tip over, heels of hands when you fall back. Stack hips over shoulders."],
+  ["Freestanding handstand",6,20,40,"s","freestanding handstand 30 seconds tips","Longer holds. Hollow body, pointed toes, eyes between your hands."],
+  ["Freestanding handstand",5,40,60,"s","60 second handstand training","Clean 60 s holds are the base for presses and HSPU."]]},
+ bf:{name:"Backflip",short:"Backflip",rest:90,lv:[
+  ["Tuck jumps + backward rolls",4,6,10,"r","tuck jump technique and backward roll tutorial","Knees to chest at the top of the jump, land softly. Do 3 backward rolls on grass after each set."],
+  ["Bridge (wheel) hold",4,15,30,"s","bridge pose progression calisthenics","Arms straight, push your chest toward the wall behind you. Do it on grass or a mat."],
+  ["Back extension roll",4,3,6,"r","back extension roll tutorial","Roll backward, push through your arms to land in a push-up position. Builds the backward rotation."],
+  ["Bridge kickover",4,3,6,"r","bridge kickover tutorial","From a bridge, kick one leg over and land on your feet. Teaches you to stay calm upside down."],
+  ["Back tuck set: jump + arm swing drill",4,5,8,"r","backflip set drill jump arm swing","Swing your arms up, jump straight up (not back), hips drive up and knees come to your chest. Land on your back on soft grass only if you have a crash mat."],
+  ["Spotted backflip (spotter required)",4,3,5,"r","how to spot a backflip","SPOTTER REQUIRED. Jump up, then tuck. Your spotter's hands are on your lower back and thighs. Stop after 5 good reps.","spot"],
+  ["Lightly spotted backflip",4,3,5,"r","standing backflip tutorial","SPOTTER REQUIRED. Your spotter only touches if needed. Land with your feet under your hips.","spot"],
+  ["Solo standing backflip (grass)",4,3,5,"r","standing backflip landing tips","Only after 10+ clean flips with a light spot. Fresh legs, soft grass, never on concrete.","spot"]]},
+ pull:{name:"Pull-up → muscle-up",short:"Pull-ups",rest:120,lv:[
+  ["Pull-up negatives (5 s down)",4,3,5,"r","calisthenicmovement pull up negatives","Jump to the top, lower for 5 full seconds to a dead hang."],
+  ["Pull-up clusters",5,2,3,"r","pull up clusters beginner","Short sets with full range: chin over the bar, full hang at the bottom. Rest 90 s."],
+  ["Pull-ups",4,3,5,"r","perfect pull up form","Start each rep with your shoulder blades. Elbows down to your ribs."],
+  ["Pull-ups",4,5,8,"r","pull up form tips","No kipping. Pause for 1 s at the top."],
+  ["Pull-ups",4,8,12,"r","how to get more pull ups","Building volume. Full lockout at the bottom."],
+  ["Chest-to-bar pull-ups",4,5,8,"r","chest to bar pull up tutorial","Pull your lower chest to the bar. Lean back slightly at the top."],
+  ["Explosive high pull-ups",5,3,5,"r","explosive pull ups for muscle up","Pull as fast as you can so your hips reach the bar. Use a false grip if you can."],
+  ["Muscle-up negatives / band muscle-ups",5,2,3,"r","muscle up negative band assisted tutorial","From above the bar, lower slowly through the transition. Then use a band for full reps."],
+  ["Bar muscle-up",5,1,3,"r","bar muscle up tutorial","Pull explosively, swing your chest over the bar, then press out."],
+  ["Bar muscle-ups",5,3,5,"r","strict muscle up progression","Clean reps. Next goal: a strict muscle-up with no swing."]]},
+ row:{name:"Rows",short:"Rows",rest:90,lv:[
+  ["Incline row (high bar)",3,8,12,"r","incline bodyweight row form","Body in a straight line. Pull your chest to the bar and squeeze your shoulder blades."],
+  ["Australian row (waist-height bar)",3,8,12,"r","australian pull up form","Heels on the ground, hips locked, chest touches the bar."],
+  ["Feet-elevated rows",3,8,12,"r","feet elevated inverted row","Feet up on a bench. Pause for 2 s at the top."],
+  ["Archer rows",3,5,8,"rs","archer row calisthenics","One arm pulls, the other stays straight. Reps are per side."],
+  ["Tuck front lever rows",3,5,8,"r","tuck front lever row","Hold a tuck lever and row your hips toward the bar."]]},
+ push:{name:"Push-ups → planche",short:"Push-ups",rest:90,lv:[
+  ["Push-ups",3,15,25,"r","perfect push up form","Elbows at 45°, body rigid, chest touches the floor."],
+  ["Tempo push-ups (3 s down)",4,10,15,"r","tempo push ups","3 s down, 1 s pause, drive up."],
+  ["Diamond push-ups",4,8,12,"r","diamond push up form","Hands together under your chest, elbows tight to your sides."],
+  ["Archer push-ups",4,5,8,"rs","archer push up tutorial","Shift your weight over one arm, keep the other straight. Reps are per side."],
+  ["Pseudo-planche push-ups",4,6,10,"r","pseudo planche push up FitnessFAQs","Hands by your hips, fingers turned out, lean forward past your hands."],
+  ["Deep planche-lean push-ups",4,6,10,"r","planche lean push ups progression","Shoulders well past your hands, hollow body, scapula protracted."]]},
+ vpush:{name:"Handstand push-up",short:"HSPU",rest:120,lv:[
+  ["Pike push-ups",3,6,10,"r","pike push up form","Hips high, head goes in front of your hands to make a tripod."],
+  ["Elevated pike push-ups",4,6,10,"r","elevated pike push up","Feet on a bench, hips stacked over your shoulders."],
+  ["Wall HSPU negatives",4,3,5,"r","wall handstand push up negative","Lower for 4–5 s to your head, then come down and kick back up."],
+  ["Partial wall HSPU",4,3,6,"r","partial handstand push up progression","Lower to a stack of books or a folded towel. Lower the stack over time."],
+  ["Wall HSPU",4,3,6,"r","wall handstand push up tutorial","Full range: head lightly touches the ground, then lock out."],
+  ["Wall HSPU",4,6,10,"r","more handstand push ups","Volume. Keep your elbows from flaring past 45°."],
+  ["Freestanding HSPU negatives",5,2,4,"r","freestanding handstand push up negative","Balance in a freestanding handstand and lower slowly."],
+  ["Freestanding HSPU",5,2,5,"r","freestanding handstand push up tutorial","Full freestanding reps."]]},
+ dip:{name:"Dips",short:"Dips",rest:90,lv:[
+  ["Dip negatives",3,4,6,"r","dip negatives beginner","Lower for 4 s to 90° on the parallel bars."],
+  ["Parallel-bar dips",3,5,8,"r","parallel bar dip form","Lean slightly forward, shoulders below elbows, lock out at the top."],
+  ["Parallel-bar dips",4,8,12,"r","dips proper form","Controlled, full range."],
+  ["Parallel-bar dips",4,12,15,"r","how to do more dips","Volume. Needed for the muscle-up press-out."],
+  ["Straight-bar dips",4,5,8,"r","straight bar dip tutorial","Lean over the bar. This is the top half of a muscle-up."],
+  ["Weighted dips",4,5,8,"r","weighted dips form","Backpack or dip belt. Add 2.5 kg when you hit 8."]]},
+ lsit:{name:"L-sit",short:"L-sit",rest:75,lv:[
+  ["Hollow body hold",3,20,40,"s","hollow body hold tutorial","Lower back pressed into the floor, arms overhead, legs low."],
+  ["Tuck L-sit (parallel bars)",4,10,20,"s","tuck l sit progression","Shoulders pushed down, knees to chest, hips level with your hands."],
+  ["One-leg L-sit",4,10,20,"s","one leg l sit","Straighten one leg, switch each set. Lock the knee."],
+  ["L-sit",4,8,15,"s","l sit tutorial FitnessFAQs","Legs straight and level, toes pointed, shoulders down."],
+  ["L-sit",4,15,30,"s","l sit 30 seconds","Hold for longer. Then go to V-sit work."],
+  ["V-sit progression",4,5,12,"s","v sit progression calisthenics","Push your shoulders forward and lift your legs above horizontal."]]},
+ hang:{name:"Hanging core",short:"Leg raises",rest:75,lv:[
+  ["Hanging knee raises",3,8,12,"r","hanging knee raise form","No swing. Curl your pelvis up at the top."],
+  ["Hanging leg raises",3,6,10,"r","hanging leg raise form","Straight legs to at least hip height."],
+  ["Toes-to-bar",3,5,10,"r","strict toes to bar tutorial","Push down on the bar and lift your toes to it."],
+  ["Windshield wipers (bent knees)",3,4,8,"rs","windshield wipers calisthenics","From an L hang, rotate your legs side to side."]]},
+ flag:{name:"Human flag",short:"Flag",rest:75,lv:[
+  ["Side plank",3,30,60,"s","side plank form","Straight line from ear to ankle. Time is per side."],
+  ["Copenhagen plank",3,15,30,"s","copenhagen plank progression","Top leg on a bench. Builds the adductors and obliques for the flag. Per side."],
+  ["Hanging oblique raises",3,6,10,"rs","hanging oblique knee raises","Bring your knees up to one elbow, then the other."],
+  ["Tuck human flag (vertical pole)",5,3,8,"s","tuck human flag tutorial","Top arm pulls, bottom arm pushes hard, hands wider than shoulders. Per side."],
+  ["Straddle human flag",5,3,8,"s","straddle human flag","Open your legs wide. Hips stay level."],
+  ["Full human flag",5,3,10,"s","full human flag tutorial","Legs together, body parallel to the ground."]]},
+ squat:{name:"Pistol squat",short:"Legs",rest:90,lv:[
+  ["Bulgarian split squats",3,8,12,"rs","bulgarian split squat form","Back foot on a bench, front shin roughly vertical. Reps are per leg."],
+  ["Assisted shrimp squats",3,5,8,"rs","shrimp squat progression","Hold your back foot, hold a pole for balance. Back knee touches the ground."],
+  ["Assisted pistol (hold a pole)",3,5,8,"rs","assisted pistol squat progression","Go deep with a straight leg out front and your heel down."],
+  ["Box pistol",3,5,8,"rs","box pistol squat","Sit down to a bench on one leg, then stand up without rocking."],
+  ["Pistol squat",3,3,6,"rs","pistol squat tutorial","Full depth with no support."],
+  ["Pistol squat",3,6,10,"rs","pistol squat tips","Volume. Then try jumping pistols or adding weight."]]},
+ power:{name:"Jump power",short:"Power",rest:90,lv:[
+  ["Broad jumps",4,3,5,"r","broad jump technique","Big arm swing, land softly and hold the landing."],
+  ["Tuck jumps",4,5,8,"r","tuck jump technique","Knees to chest, minimal time on the ground."],
+  ["Depth jump to tuck jump",4,3,5,"r","depth jump plyometrics","Step off a bench and rebound straight into a tuck jump. Builds backflip height."]]},
+ hinge:{name:"Hamstrings",short:"Nordics",rest:90,lv:[
+  ["Single-leg glute bridge",3,10,15,"rs","single leg glute bridge","Drive through your heel and keep your hips level."],
+  ["Nordic curl negatives",3,3,5,"r","nordic curl negative progression","Feet anchored under a bar. Lower as slowly as you can, catch yourself with your hands."],
+  ["Slow Nordic negatives",3,5,8,"r","nordic hamstring curl","5+ s down, with your hips straight."],
+  ["Nordic curls",3,3,6,"r","full nordic curl","Pull yourself back up with your hamstrings."]]},
+ flever:{name:"Front lever",short:"Front lever",rest:120,unlock:()=>P.levels.pull>=4,ul:"Unlocks at 8–12 pull-ups",lv:[
+  ["Tuck front lever",5,8,15,"s","tuck front lever tutorial","Straight arms, shoulders pulled down, back flat."],
+  ["Advanced tuck front lever",5,8,15,"s","advanced tuck front lever","Flat back, hips open to 90°."],
+  ["One-leg front lever",5,6,12,"s","one leg front lever","One leg straight. Switch legs each set."],
+  ["Straddle front lever",5,5,10,"s","straddle front lever","Legs wide, body horizontal."],
+  ["Full front lever",5,3,8,"s","full front lever","Legs together, body like a plank."]]},
+ planche:{name:"Planche",short:"Planche",rest:120,unlock:()=>P.levels.push>=4,ul:"Unlocks at pseudo-planche push-ups",lv:[
+  ["Planche lean",4,15,30,"s","planche lean tutorial","Arms straight, lean your shoulders forward of your hands, protract."],
+  ["Tuck planche",5,8,15,"s","tuck planche tutorial FitnessFAQs","Feet off the ground, knees tucked, rounded upper back."],
+  ["Advanced tuck planche",5,8,15,"s","advanced tuck planche","Flat back, hips level with your shoulders."],
+  ["Straddle planche",5,5,10,"s","straddle planche","Legs wide, body horizontal."],
+  ["Full planche",5,3,8,"s","full planche","Endgame."]]},
+ g_ohp:{name:"Dumbbell overhead press",gym:1,sets:3,lo:6,hi:10,inc:2,w0:10,rest:120,q:"dumbbell shoulder press form",cue:"Weight is per dumbbell. Brace your core, press straight up, don't arch your back."},
+ g_pull:{name:"Lat pulldown",gym:1,sets:3,lo:8,hi:12,inc:2.5,w0:40,rest:90,q:"lat pulldown proper form",cue:"Pull the bar to your upper chest. Elbows down and back. Builds pull-up strength."},
+ g_squat:{name:"Back squat",gym:1,sets:4,lo:5,hi:8,inc:5,w0:40,rest:150,q:"back squat form beginner",cue:"Brace, sit between your hips to at least parallel. Strong legs give you backflip height."},
+ g_rdl:{name:"Romanian deadlift",gym:1,sets:3,lo:6,hi:10,inc:5,w0:40,rest:120,q:"romanian deadlift form",cue:"Soft knees, push your hips back, bar close to your legs. Stretches your hamstrings under load, which helps the splits."}
+};
+const R={
+ warmU:{name:"Upper warm-up · 8 min",steps:[["Wrist circles, rocks and finger lifts · 2 min","wrist warm up for handstands"],["Band shoulder dislocates ×15","band shoulder dislocates"],["Scapular push-ups ×10","scapular push ups"],["Scapular pulls on the bar ×10","scapular pull ups"],["Inchworms ×5","inchworm exercise"]]},
+ warmL:{name:"Lower warm-up · 8 min",steps:[["Easy jog · 3 min",""],["Leg swings, front and side ×10 each","leg swings warm up"],["Deep squat hold · 45 s","deep squat hold mobility"],["World's greatest stretch ×5 a side","worlds greatest stretch"],["Pogo hops ×20","pogo hops"]]},
+ mobF:{name:"Front splits · 10 min",cm:"front",steps:[["Couch stretch · 60 s a side","couch stretch hip flexor"],["Half split · 2 × 45 s a side (push into the ground for 5 s, relax, sink deeper)","half split stretch PNF"],["Lizard stretch · 45 s a side","lizard pose hip stretch"],["Front split slides · 60 s a side, hands on blocks","front splits progression routine"]]},
+ mobM:{name:"Middle splits · 10 min",cm:"mid",steps:[["Horse stance · 45 s","horse stance mobility"],["Frog stretch · 60 s","frog stretch adductors"],["Pancake reach · 60 s","pancake stretch progression"],["Cossack squats ×8 a side","cossack squat"],["Middle split slides · 60 s","middle splits progression routine"]]},
+ mobR:{name:"Recovery flow · 15 min",steps:[["Wrist prep · 2 min","wrist warm up for handstands"],["Bridge hold · 3 × 20 s","bridge pose progression"],["Couch stretch · 60 s a side","couch stretch hip flexor"],["Pancake · 60 s","pancake stretch progression"],["Front split · 60 s a side","front splits progression routine"],["Middle split · 60 s","middle splits progression routine"],["Band dislocates ×15","band shoulder dislocates"]]}
+};
+const S={
+ UA:{t:"Upper A",s:"Push + handstand",items:["warmU","hs","vpush","pull","dip","lsit","g_ohp","planche"]},
+ LA:{t:"Lower A",s:"Legs + backflip + front splits",items:["warmL","bf","power","squat","hinge","flag","g_squat","mobF"]},
+ UB:{t:"Upper B",s:"Pull + core",items:["warmU","hs","pull","row","push","hang","g_pull","flever"]},
+ LB:{t:"Lower B",s:"Power + L-sit + middle splits",items:["warmL","bf","hs","power","squat","lsit","g_rdl","mobM"]},
+ REST:{t:"Recovery day",s:"Mobility + splits · 15 min",items:["mobR"]}
+};
+const DOW={2:"UA",3:"LA",4:"UB",5:"LB"};
+const DEF_LV={hs:0,bf:0,pull:1,row:1,push:2,vpush:0,dip:1,lsit:1,hang:0,flag:0,squat:0,power:0,hinge:0,flever:0,planche:0};
+
+let P={levels:{...DEF_LV},ready:{},miss:{},w:{},gate:{},log:[]};
+let SESS={},DAYS={},COACH=null,db=null,loadedOK=false,useLocal=false;
+let draft=null, view="today", pickKey=null;
+
+/* ---------- storage ---------- */
+const lsGet=()=>{try{return JSON.parse(localStorage.getItem(LS)||"null")}catch(e){return null}};
+const lsSet=()=>{try{localStorage.setItem(LS,JSON.stringify({P,SESS,DAYS}))}catch(e){}};
+const setSync=t=>{document.getElementById("sync").textContent=t};
+function save(){lsSet();setSync("Saved on this phone")}
+const saveP=()=>save("profile/main",P);
+const saveDay=d=>save("days/"+d,DAYS[d]);
+const saveSess=d=>save("sessions/"+d,SESS[d]);
+
+function applyData(x){if(!x)return;P={...P,...(x.P||{}),levels:{...DEF_LV,...(x.P?.levels||{})}};SESS=x.SESS||{};DAYS=x.DAYS||{}}
+function load(){
+ const local=lsGet();
+ if(local)applyData(local);
+ try{navigator.storage?.persist?.()}catch(e){}
+ setSync("Saved on this phone");
+ render();
+}
+
+/* ---------- helpers ---------- */
+const day=d=>DAYS[d]||(DAYS[d]={date:d,food:[],mob:false});
+const protein=d=>(DAYS[d]?.food||[]).reduce((a,f)=>a+(+f.g||0),0);
+const keyFor=d=>DOW[parse(d).getDay()]||"REST";
+function rx(id,d){
+ const t=T[id];
+ if(t.gym){const w=P.w[id]??t.w0;let sets=t.sets;if(isDeload(d))sets=Math.max(2,sets-1);return{name:t.name,sets,lo:t.lo,hi:t.hi,unit:"r",q:t.q,cue:t.cue,w,gym:1}}
+ const li=Math.min(P.levels[id]||0,t.lv.length-1),L=t.lv[li];
+ let sets=L[1];if(isDeload(d))sets=Math.max(2,sets-1);
+ return{name:L[0],sets,lo:L[2],hi:L[3],unit:L[4],q:L[5],cue:L[6],flag:L[7],li,n:t.lv.length};
+}
+const unitTxt=(u,lo,hi)=>u==="s"?`${lo}–${hi} s`:u==="rs"?`${lo}–${hi} reps a side`:`${lo}–${hi} reps`;
+const mmss=s=>Math.floor(s/60)+":"+pad(s%60);
+function sessionDone(d){return !!SESS[d]?.done}
+function streak(){
+ let n=0,d=today();
+ if(keyFor(d)!=="REST"&&!sessionDone(d))d=addDays(d,-1);
+ for(let i=0;i<120;i++){
+  if(d<START)break;
+  if(keyFor(d)!=="REST"){if(sessionDone(d))n++;else break}
+  d=addDays(d,-1);
+ }
+ return n;
+}
+function weekStats(d){
+ const dt=parse(d),dow=(dt.getDay()+6)%7;const mon=addDays(d,-dow);
+ let s=0,p=0,m=0;
+ for(let i=0;i<7;i++){const x=addDays(mon,i);if(sessionDone(x))s++;if(protein(x)>=TARGET)p++;if(DAYS[x]?.mob)m++}
+ return{s,p,m,mon};
+}
+function ringSVG(frac,col,size=76,stroke=9,label=""){
+ const r=(size-stroke)/2,c=2*Math.PI*r,f=Math.max(0,Math.min(1,frac));
+ return `<svg viewBox="0 0 ${size} ${size}"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--card2)" stroke-width="${stroke}"/><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${col}" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${c*f} ${c}" transform="rotate(-90 ${size/2} ${size/2})"/>${label}</svg>`;
+}
+
+/* ---------- render: hero + today ---------- */
+function renderHero(){
+ const d=today(),w=weekNo(d),k=pickKey||keyFor(d);
+ document.getElementById("heroTitle").textContent=view==="today"?(k==="REST"?"Recovery day":S[k].t+" · "+S[k].s):({skills:"Skill tree",fuel:"Protein",prog:"Progress",plan:"The plan"})[view];
+ const dt=parse(d);
+ document.getElementById("heroSub").textContent=`${DN[dt.getDay()]} ${dt.getDate()} ${dt.toLocaleString("en-AU",{month:"short"})} · ${w<1?"Starts Tue 29 Dec":"Week "+w}`;
+ const chips=[];
+ if(w>=1)chips.push(gymOn(d)?"Gym phase":"Park phase");
+ if(isDeload(d))chips.push("<b>Deload + test week</b>");
+ chips.push(`🔥 ${streak()} session streak`.replace("🔥 ",""));
+ document.getElementById("heroChips").innerHTML=chips.map((c,i)=>`<span class="chip${c.includes("Deload")?" hot":""}">${c}</span>`).join("");
+}
+function renderRings(){
+ const d=today(),pr=protein(d),ws=weekStats(d);
+ document.getElementById("rings").innerHTML=[
+  [pr/TARGET,"var(--acc)",`${Math.round(pr)}/${TARGET} g`,"Protein today"],
+  [ws.s/4,"var(--steel)",`${ws.s}/4`,"Sessions this week"],
+  [Math.min(1,streak()/12),"var(--ok)",`${streak()}`,"Session streak"]
+ ].map(([f,c,b,s])=>`<div class="ring">${ringSVG(f,c)}<b>${b}</b><span>${s}</span></div>`).join("");
+}
+function renderNudges(){
+ const d=today(),h=new Date().getHours(),out=[];
+ const near=Object.keys(P.ready||{}).filter(k=>P.ready[k]>=1&&T[k]&&!T[k].gym).map(k=>T[k].short||T[k].name);
+ if(near.length)out.push(`<div class="nudge coach"><b>Coach:</b> You're 1 good session away from levelling up in ${esc(near.join(", "))}. Hit the top of the range on every set next time.</div>`);
+ const wk=Array.from({length:7},(_,i)=>protein(addDays(d,i-7))),avg=wk.reduce((a,b)=>a+b,0)/7;
+ if(d>addDays(START,6)&&avg<TARGET*0.85)out.push(`<div class="nudge coach"><b>Coach:</b> You've averaged ${Math.round(avg)} g of protein a day over the last week. Add 3 eggs at breakfast and 100 g more chicken at lunch to close the gap.</div>`);
+ const stuck=Object.keys(DEF_LV).filter(k=>{if(T[k].unlock&&!T[k].unlock())return false;const last=(P.log||[]).find(l=>l.t===T[k].name);const since=last?last.date:START;return d>=addDays(since,21)&&weekNo(d)>=4});
+ if(stuck.length&&Object.keys(SESS).length>6)out.push(`<div class="nudge coach"><b>Coach:</b> ${esc(stuck.slice(0,3).map(k=>T[k].short||T[k].name).join(", "))} ${stuck.length>1?"haven't":"hasn't"} moved in 3 weeks. Watch the form video again, then try slower reps or add one extra set.</div>`);
+ if(d<START)out.push(`<div class="nudge">Program starts <b>Tuesday 29 Dec</b> with Upper A. Week 1 sets your starting levels, so log honest numbers and rate each move.</div>`);
+ const y=addDays(d,-1);
+ if(y>=START&&keyFor(y)!=="REST"&&!sessionDone(y))out.push(`<div class="nudge">You missed <b>${S[keyFor(y)].t}</b> yesterday. You can do it today using the session picker, or tomorrow on your rest day.</div>`);
+ const pr=protein(d),left=TARGET-pr;
+ if(left>0&&h>=13)out.push(`<div class="nudge">${Math.round(left)} g of protein to go today. That's about <b>${Math.round(left/0.31/25)*25} g cooked chicken</b>, or ${Math.ceil(left/6)} eggs, or a mix of both.</div>`);
+ if(left<=0)out.push(`<div class="nudge good">Protein target hit today 💪`.replace(" 💪","")+`. Nice work.</div>`);
+ if(isDeload(d)&&parse(d).getDay()===5)out.push(`<div class="nudge">It's test day. After your session, log max pull-ups, push-ups, handstand hold and split distances in Progress → Check-in.</div>`);
+ const gates=Object.keys(P.gate||{}).filter(k=>P.gate[k]);
+ if(gates.length)out.push(`<div class="nudge">You've earned a safety-gated level in <b>${gates.map(g=>T[g].name).join(", ")}</b>. Go to Skills to confirm the checklist before you unlock it.</div>`);
+ document.getElementById("nudges").innerHTML=out.join("");
+}
+function ensureDraft(d,k){
+ if(draft&&draft.date===d&&draft.key===k)return;
+ const ex=SESS[d];
+ if(ex&&ex.key===k)draft=JSON.parse(JSON.stringify(ex));
+ else draft={date:d,key:k,items:{},steps:{},done:false};
+}
+function renderToday(){
+ const d=today(),k=pickKey||keyFor(d);
+ ensureDraft(d,k);
+ const sel=document.getElementById("pick");
+ sel.innerHTML=Object.keys(S).map(x=>`<option value="${x}"${x===k?" selected":""}>${S[x].t}${x===keyFor(d)?" (today)":""}</option>`).join("");
+ document.getElementById("sessTitle").textContent=k==="REST"?"Recovery":S[k].t;
+ let html="",mins=0;
+ for(const id of S[k].items){
+  if(R[id]){html+=routineCard(id,d);mins+=id.startsWith("warm")?8:id==="mobR"?15:10;continue}
+  const t=T[id];
+  if(t.gym&&!gymOn(d))continue;
+  if(t.unlock&&!t.unlock()){html+=`<article class="ex locked"><span class="track">${esc(t.name)}</span><h3>Locked</h3><p class="cue">${esc(t.ul)}. It'll be added to this session automatically.</p></article>`;continue}
+  const r=rx(id,d);mins+=Math.round(r.sets*((r.unit==="s"?r.hi/60:1)+(t.rest||90)/60));
+  html+=exCard(id,r,d);
+ }
+ if(k!=="REST")html+=`<div class="finish"><button class="btn" id="finishBtn">${draft.done?"Update session":"Finish session"}</button><span class="muted" style="align-self:center">About ${mins} min, then your swim${draft.done?" · already logged ✓".replace(" ✓",""):""}</span></div>`;
+ else html+=`<div class="finish"><button class="btn" id="mobDone">${DAYS[d]?.mob?"Recovery done":"Mark recovery done"}</button></div>`;
+ document.getElementById("sessBody").innerHTML=html;
+}
+function routineCard(id,d){
+ const r=R[id],st=draft.steps[id]||[];
+ const cm=r.cm?`<div class="row" style="margin-top:10px"><label class="muted" for="cm-${id}">${r.cm==="front"?"Front":"Middle"} split today: cm from floor</label><input type="number" id="cm-${id}" data-cm="${r.cm}" style="width:100px" inputmode="numeric" value="${esc(DAYS[d]?.["split_"+r.cm]??"")}"></div>`:"";
+ return `<article class="ex${st.length&&st.every(Boolean)&&st.length===r.steps.length?" done":""}" data-r="${id}"><h3>${esc(r.name)}</h3><ul class="steps">${r.steps.map((s,i)=>`<li><input type="checkbox" id="st-${id}-${i}" data-st="${id}" data-i="${i}"${st[i]?" checked":""}><label for="st-${id}-${i}" style="flex:1">${esc(s[0])}</label>${s[1]?`<a href="${yt(s[1])}" target="_blank" rel="noopener">Video ↗</a>`:""}</li>`).join("")}</ul>${cm}</article>`;
+}
+function exCard(id,r,d){
+ const it=draft.items[id]||{sets:[],rating:""},t=T[id];
+ const sets=Array.from({length:r.sets},(_,i)=>{const v=it.sets[i]??"";return `<label>Set ${i+1}<input type="number" inputmode="numeric" id="s-${id}-${i}" data-ex="${id}" data-i="${i}" placeholder="${r.hi}" value="${esc(v)}" class="${v!==""&&+v>=r.hi?"hit":""}"></label>`}).join("");
+ const lvl=r.gym?`<span class="lvl">${esc(r.w)} kg</span>`:`<span class="lvl">L${r.li+1}/${r.n}</span>`;
+ const wIn=r.gym?`<div class="row" style="margin-top:6px"><label class="muted" for="w-${id}">Weight (kg)</label><input type="number" step="0.5" id="w-${id}" data-w="${id}" value="${esc(it.w??r.w)}" style="width:100px" inputmode="decimal"></div>`:"";
+ const warn=r.flag==="spot"?`<div class="warn">⚠ Spotter required. Soft grass, fresh legs, never alone.</div>`.replace("⚠ ",""):"";
+ return `<article class="ex${it.sets.filter(v=>v!==""&&v!=null).length>=r.sets?" done":""}" data-id="${id}">
+ <header><div><span class="track">${esc(t.short||t.name)}${r.gym?" · gym":""}</span><h3>${esc(r.name)}</h3></div>${lvl}</header>
+ <p class="rx">${r.sets} × ${unitTxt(r.unit,r.lo,r.hi)} · rest ${mmss(t.rest||90)}</p>
+ <p class="cue">${esc(r.cue)}</p>${warn}${wIn}
+ <div class="sets">${sets}</div>
+ <div class="exfoot"><div class="rate" data-rate="${id}">${["Easy","Right","Hard"].map(x=>`<button data-v="${x}" class="${it.rating===x?"on":""}">${x}</button>`).join("")}</div><a href="${yt(r.q)}" target="_blank" rel="noopener">Form videos ↗</a></div>
+ </article>`;
+}
+
+/* ---------- progression ---------- */
+function finish(){
+ const d=draft.date,changes=[];
+ for(const id of S[draft.key].items){
+  const t=T[id];if(!t)continue;
+  if(t.gym&&!gymOn(d))continue;
+  if(t.unlock&&!t.unlock())continue;
+  const it=draft.items[id];if(!it)continue;
+  const r=rx(id,d),vals=(it.sets||[]).slice(0,r.sets).filter(v=>v!==""&&v!=null).map(Number);
+  if(!vals.length)continue;
+  it.level=r.li;it.name=r.name;it.lo=r.lo;it.hi=r.hi;it.unit=r.unit;
+  const allTop=vals.length>=r.sets&&vals.every(v=>v>=r.hi);
+  const under=vals.filter(v=>v<r.lo).length>=Math.ceil(r.sets/2);
+  if(t.gym){
+   const w=+(it.w??r.w);P.w[id]=w;
+   if(allTop){P.w[id]=w+t.inc;changes.push([t.name,`${w} → ${w+t.inc} kg`,"up"]);P.log.unshift({date:d,t:t.name,to:(w+t.inc)+" kg"})}
+   continue;
+  }
+  P.ready[id]=P.ready[id]||0;P.miss[id]=P.miss[id]||0;
+  if(allTop){P.ready[id]++;P.miss[id]=0}else if(under){P.miss[id]++;P.ready[id]=0}else{P.miss[id]=0}
+  if(allTop&&(it.rating==="Easy"||P.ready[id]>=2)){
+   const nx=r.li+1;
+   if(nx<t.lv.length){
+    if(t.lv[nx][7]==="spot"&&!P.gate["ok_"+id+nx]){P.gate[id]=nx;changes.push([t.name,"Safety check needed to unlock L"+(nx+1),"gate"])}
+    else{P.levels[id]=nx;changes.push([t.name,`L${nx+1}: ${t.lv[nx][0]}`,"up"]);P.log.unshift({date:d,t:t.name,to:"L"+(nx+1)+" "+t.lv[nx][0]})}
+   }
+   P.ready[id]=0;
+  }else if(P.miss[id]>=2&&r.li>0){
+   P.levels[id]=r.li-1;P.miss[id]=0;changes.push([t.name,`Back to L${r.li}: ${t.lv[r.li-1][0]}. Build it clean`,"down"]);
+  }else if(allTop)changes.push([t.name,"Top of range. One more session like this to level up","near"]);
+ }
+ P.log=P.log.slice(0,80);
+ draft.done=true;draft.ts=Date.now();
+ SESS[d]=JSON.parse(JSON.stringify(draft));
+ saveSess(d);saveP();
+ showSummary(changes);
+ render();
+}
+function showSummary(ch){
+ const ws=weekStats(today());
+ document.getElementById("mbox").innerHTML=`<h2 class="burst">Session logged</h2><p class="muted">${ws.s}/4 sessions this week · streak ${streak()}</p>${ch.length?ch.map(([n,t,k])=>`<div class="up"><i>${k==="up"?"▲":k==="down"?"▼":k==="gate"?"!":"→"}</i><div><b>${esc(n)}</b><br><span class="muted">${esc(t)}</span></div></div>`).join(""):`<p>No level changes this time. Keep hitting your numbers.</p>`}<p style="margin-top:14px"><b>Now:</b> swim, then eat 35–45 g of protein within 2 hours.</p><button class="btn" id="closeM" style="margin-top:8px">Done</button>`;
+ document.getElementById("modal").classList.add("on");
+}
+
+/* ---------- skills ---------- */
+const GOALS=[["Handstand","hs"],["Backflip","bf"],["Muscle-up","pull"],["L-sit","lsit"],["HSPU","vpush"],["Human flag","flag"],["Pistol","squat"],["Front lever","flever"],["Planche","planche"]];
+let openNode={};
+function renderSkills(){
+ document.getElementById("goals").innerHTML=GOALS.map(([n,id])=>{const t=T[id],li=P.levels[id]||0,f=li/(t.lv.length-1),lk=t.unlock&&!t.unlock();return `<div class="goal${lk?" locked":""}"><b>${n}</b><span class="muted">${lk?"Locked":"L"+(li+1)+" of "+t.lv.length}</span><div class="bar"><i style="width:${lk?0:Math.max(4,f*100)}%"></i></div></div>`}).join("")+
+ `<div class="goal"><b>Splits</b><span class="muted">${splitTxt()}</span><div class="bar"><i style="width:${splitPct()}%"></i></div></div>`;
+ document.getElementById("trees").innerHTML=Object.keys(T).filter(k=>!T[k].gym).map(id=>{
+  const t=T[id],li=P.levels[id]||0,lk=t.unlock&&!t.unlock(),o=openNode[id]??li,L=t.lv[o];
+  const gate=P.gate?.[id];
+  return `<div class="tree${lk?" locked":""}"><h3><span>${esc(t.name)}</span><span class="muted" style="font:500 13px Inter">${lk?esc(t.ul):"Level "+(li+1)}</span></h3>
+  <div class="nodes">${t.lv.map((_,i)=>`${i?`<span class="link${i<=li&&!lk?" past":""}"></span>`:""}<button class="node${lk?"":i<li?" past":i===li?" cur":""}" data-node="${id}" data-i="${i}" aria-label="${esc(t.name)} level ${i+1}">${i+1}</button>`).join("")}</div>
+  <div class="info"><b>L${o+1} · ${esc(L[0])}</b> · ${L[1]} × ${unitTxt(L[4],L[2],L[3])}<br><span class="muted">${esc(L[6])}</span> <a href="${yt(L[5])}" target="_blank" rel="noopener">Video ↗</a>
+  ${gate?`<div class="warn"><b>Unlock L${gate+1} safety checklist:</b> I have a spotter who knows how to spot a backflip · soft grass, no obstacles · fresh legs (not after heavy legs) · bridge kickover and set drill feel solid.<br><button class="btn sm" data-gate="${id}" style="margin-top:8px">I confirm, unlock it</button></div>`:""}</div></div>`;
+ }).join("");
+}
+const lastVal=key=>{const ds=Object.keys(DAYS).sort().reverse();for(const d of ds){const v=DAYS[d]?.check?.[key]??(key==="front"?DAYS[d]?.split_front:key==="mid"?DAYS[d]?.split_mid:undefined);if(v!=null&&v!=="")return +v}return null};
+const splitTxt=()=>{const f=lastVal("front"),m=lastVal("mid");return f==null&&m==null?"Log your cm in a split session":`Front ${f??"–"} cm · Middle ${m??"–"} cm`};
+const splitPct=()=>{const f=lastVal("front"),m=lastVal("mid");const p=v=>v==null?0:Math.max(0,Math.min(100,100-v*2));return Math.max(4,(p(f)+p(m))/2)};
+
+/* ---------- fuel ---------- */
+const FOODS=[["Chicken breast 100 g",31],["Chicken breast 150 g",47],["Chicken thigh 100 g",25],["1 egg",6],["3 eggs",18],["Egg whites 100 g",11],["Greek yogurt 170 g",17],["Milk 250 ml",8],["Whey scoop",24],["Paneer 100 g",18],["Lentils 1 cup",18],["Chickpeas 1 cup",15]];
+function renderFuel(){
+ const d=today(),pr=protein(d);
+ document.getElementById("bigring").innerHTML=ringSVG(pr/TARGET,"var(--acc)",190,18,`<text x="95" y="92" text-anchor="middle" font-family="Barlow Condensed" font-weight="700" font-size="46" fill="currentColor">${Math.round(pr)} g</text><text x="95" y="118" text-anchor="middle" font-size="14" fill="currentColor" opacity=".6">of ${TARGET} g</text>`)+`<p class="muted" style="margin:6px 0 0">${pr>=TARGET?"Target hit":Math.round(TARGET-pr)+" g to go"}</p>`;
+ document.getElementById("foods").innerHTML=FOODS.map(([n,g],i)=>`<button data-food="${i}"><b>+${g} g</b>${esc(n)}</button>`).join("");
+ document.getElementById("fuelDate").textContent="Resets at midnight";
+ const f=DAYS[d]?.food||[];
+ document.getElementById("foodLog").innerHTML=f.length?f.map((x,i)=>`<div class="flog"><span>${esc(x.n)} · <b>${esc(x.g)} g</b></span><button data-del="${i}" aria-label="Remove">✕</button></div>`).join(""):`<p class="muted">Nothing logged yet today.</p>`;
+ const days=Array.from({length:14},(_,i)=>addDays(d,i-13)),vals=days.map(protein),mx=Math.max(TARGET*1.3,...vals);
+ document.getElementById("pbars").innerHTML=`<div class="pb"><span class="goalLine" style="bottom:${TARGET/mx*100}%"></span>${vals.map(v=>`<div class="${v>=TARGET?"hit":""}" style="height:${v/mx*100}%" title="${Math.round(v)} g"></div>`).join("")}</div><div class="pbl">${days.map(x=>`<span>${parse(x).getDate()}</span>`).join("")}</div><p class="muted" style="margin:8px 0 0">7-day total: <b>${Math.round(vals.slice(7).reduce((a,b)=>a+b,0))} g</b> of 910 g</p>`;
+}
+
+/* ---------- progress ---------- */
+function renderProg(){
+ const d=today(),dt=parse(d),dow=(dt.getDay()+6)%7,mon=addDays(d,-dow-49);
+ let h=`<span></span>`;for(let w=0;w<8;w++)h+=`<span style="text-align:center">${parse(addDays(mon,w*7)).getDate()}</span>`;
+ ["M","T","W","T","F","S","S"].forEach((n,r)=>{h+=`<span>${n}</span>`;for(let w=0;w<8;w++){const x=addDays(mon,w*7+r);h+=`<i class="${sessionDone(x)?"s":DAYS[x]?.mob?"m":""}${x===d?" t":""}" title="${x}"></i>`}});
+ document.getElementById("heat").innerHTML=h;
+ const series=k=>Object.keys(DAYS).sort().map(x=>({x,y:DAYS[x]?.check?.[k]??(k==="front"?DAYS[x]?.split_front:k==="mid"?DAYS[x]?.split_mid:undefined)})).filter(p=>p.y!=null&&p.y!=="").map(p=>({x:p.x,y:+p.y}));
+ const C=[["Max pull-ups","pullups",""],["Max push-ups","pushups",""],["Handstand hold","hs"," s"],["Bodyweight","weight"," kg"],["Waist","waist"," cm"],["Front split gap","front"," cm"],["Middle split gap","mid"," cm"]];
+ document.getElementById("charts").innerHTML=C.map(([n,k,u])=>{const s=series(k),last=s.at(-1),first=s[0];const ch=last&&first&&s.length>1?(last.y-first.y):null;return `<div class="chart"><h3>${n}</h3><div class="big">${last?last.y+u:"–"}</div><span class="muted">${ch==null?"Log more check-ins to see a trend":(ch>0?"+":"")+(Math.round(ch*10)/10)+u+" since "+first.x}</span><svg data-chart="${k}"></svg></div>`}).join("");
+ document.querySelectorAll("[data-chart]").forEach(svg=>drawLine(svg,series(svg.dataset.chart)));
+ document.getElementById("lvlLog").innerHTML=(P.log||[]).length?P.log.slice(0,20).map(l=>`<div class="lu"><span class="muted">${esc(l.date)}</span><span><b>${esc(l.t)}</b> → ${esc(l.to)}</span></div>`).join(""):`<p class="muted">Your level-ups will show up here.</p>`;
+ const c=DAYS[d]?.check||{};["weight","waist","pullups","pushups","hs","front","mid"].forEach(k=>{const e=document.getElementById("ck-"+k);if(e&&document.activeElement!==e)e.value=c[k]??""});
+}
+function drawLine(svg,pts){
+ const W=svg.clientWidth||290,H=150,p=18;svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+ if(pts.length<2){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="currentColor" opacity=".4" font-size="13">${pts.length?"1 point so far":"No data yet"}</text>`;return}
+ const ys=pts.map(q=>q.y),mn=Math.min(...ys),mx=Math.max(...ys),rg=mx-mn||1;
+ const X=i=>p+i*(W-2*p)/(pts.length-1),Y=v=>H-p-(v-mn)/rg*(H-2*p);
+ const dpath=pts.map((q,i)=>(i?"L":"M")+X(i).toFixed(1)+" "+Y(q.y).toFixed(1)).join(" ");
+ svg.innerHTML=`<path d="${dpath} L${X(pts.length-1)} ${H-p} L${p} ${H-p}Z" fill="#ff4f1f22"/><path d="${dpath}" fill="none" stroke="#ff4f1f" stroke-width="3" stroke-linejoin="round"/>${pts.map((q,i)=>`<circle cx="${X(i)}" cy="${Y(q.y)}" r="4" fill="#ff4f1f"/>`).join("")}<text x="${p}" y="12" font-size="11" fill="currentColor" opacity=".55">${mx}</text><text x="${p}" y="${H-3}" font-size="11" fill="currentColor" opacity=".55">${mn}</text>`;
+}
+
+/* ---------- plan ---------- */
+function renderPlan(){
+ const order=[2,3,4,5,6,0,1];
+ document.getElementById("week").innerHTML=order.map(n=>{const k=DOW[n]||"REST";return `<div class="wd ${k==="REST"?"rest":"train"}"><span>${DN[n]}</span><b>${S[k].t}</b><span>${S[k].s}</span></div>`}).join("");
+}
+
+/* ---------- master render ---------- */
+function render(){
+ renderHero();
+ if(view==="today"){renderRings();renderNudges();renderToday()}
+ if(view==="skills")renderSkills();
+ if(view==="fuel")renderFuel();
+ if(view==="prog")renderProg();
+ if(view==="plan")renderPlan();
+}
+
+/* ---------- timer ---------- */
+let tLeft=0,tTot=0,tEnd=0,tInt=null,actx=null,lock=null;
+async function wake(){try{if(!lock&&navigator.wakeLock){lock=await navigator.wakeLock.request("screen");lock.addEventListener("release",()=>lock=null)}}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&tInt)wake()});
+async function notify(title,body){try{if(!document.hidden||!("Notification"in window)||Notification.permission!=="granted")return;const reg=await navigator.serviceWorker?.getRegistration();if(reg)reg.showNotification(title,{body,icon:"icon-192.png",badge:"icon-192.png",vibrate:[200,100,200],tag:"rest"});else new Notification(title,{body})}catch(e){}}
+function beep(){try{if(!actx)return;const o=actx.createOscillator(),g=actx.createGain();o.connect(g);g.connect(actx.destination);o.frequency.value=880;g.gain.value=.2;o.start();o.stop(actx.currentTime+.35);setTimeout(()=>{const o2=actx.createOscillator();o2.connect(g);o2.frequency.value=1175;o2.start();o2.stop(actx.currentTime+.35)},420)}catch(e){}}
+function startTimer(s,label){
+ try{if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();actx.resume?.()}catch(e){}
+ wake();tLeft=tTot=s;tEnd=Date.now()+s*1000;document.getElementById("tL").textContent=label;document.getElementById("timer").classList.add("on");tick();
+ clearInterval(tInt);tInt=setInterval(()=>{tLeft=Math.round((tEnd-Date.now())/1000);tick();if(tLeft<=0){clearInterval(tInt);beep();notify("Rest over","Time for your next set.");try{navigator.vibrate?.([200,100,200])}catch(e){}document.getElementById("tL").textContent="Go: next set";setTimeout(()=>document.getElementById("timer").classList.remove("on"),4000)}},1000);
+}
+function tick(){document.getElementById("tT").textContent=mmss(Math.max(0,tLeft));document.getElementById("tBar").style.width=(tTot?(1-tLeft/tTot)*100:0)+"%"}
+document.getElementById("tAdd").onclick=()=>{tEnd+=30000;tLeft+=30;tTot+=30;tick()};
+document.getElementById("tSkip").onclick=()=>{clearInterval(tInt);document.getElementById("timer").classList.remove("on")};
+
+/* ---------- events ---------- */
+const persistDraft=()=>{if(!draft)return;if(draft.done||Object.keys(draft.items).length||Object.keys(draft.steps).length){SESS[draft.date]=JSON.parse(JSON.stringify(draft));saveSess(draft.date)}};
+document.getElementById("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;view=b.dataset.v;document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b));document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+view));scrollTo(0,0);render()});
+document.getElementById("pick").addEventListener("change",e=>{pickKey=e.target.value===keyFor(today())?null:e.target.value;draft=null;render()});
+document.addEventListener("change",e=>{
+ const el=e.target;
+ if(el.dataset.ex){const id=el.dataset.ex,i=+el.dataset.i;const it=draft.items[id]||(draft.items[id]={sets:[],rating:""});it.sets[i]=el.value===""?"":+el.value;
+  const r=rx(id,draft.date);el.classList.toggle("hit",el.value!==""&&+el.value>=r.hi);
+  const card=el.closest(".ex");if(card)card.classList.toggle("done",it.sets.filter(v=>v!==""&&v!=null).length>=r.sets);
+  if(el.value!==""&&i<r.sets-1)startTimer(T[id].rest||90,`Rest · then set ${i+2} of ${r.name}`);
+  persistDraft();}
+ if(el.dataset.w){const id=el.dataset.w;const it=draft.items[id]||(draft.items[id]={sets:[],rating:""});it.w=+el.value;persistDraft()}
+ if(el.dataset.st){const id=el.dataset.st;const a=draft.steps[id]||(draft.steps[id]=[]);a[+el.dataset.i]=el.checked;const card=el.closest(".ex");if(card)card.classList.toggle("done",R[id].steps.every((_,i)=>a[i]));persistDraft()}
+ if(el.dataset.cm){const d=today();day(d)["split_"+el.dataset.cm]=el.value===""?null:+el.value;saveDay(d)}
+});
+document.addEventListener("click",e=>{
+ const t=e.target;
+ const rb=t.closest(".rate button");if(rb){const id=rb.parentElement.dataset.rate;const it=draft.items[id]||(draft.items[id]={sets:[],rating:""});it.rating=it.rating===rb.dataset.v?"":rb.dataset.v;rb.parentElement.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.v===it.rating));persistDraft();return}
+ if(t.id==="finishBtn"){finish();return}
+ if(t.id==="mobDone"){const d=today();day(d).mob=true;saveDay(d);render();return}
+ if(t.id==="closeM"||t.id==="modal"){document.getElementById("modal").classList.remove("on");return}
+ const fb=t.closest("[data-food]");if(fb){const[n,g]=FOODS[+fb.dataset.food];const d=today();day(d).food.push({n,g,ts:Date.now()});saveDay(d);renderFuel();renderHero();return}
+ const db_=t.closest("[data-del]");if(db_){const d=today();day(d).food.splice(+db_.dataset.del,1);saveDay(d);renderFuel();return}
+ const nd=t.closest("[data-node]");if(nd){openNode[nd.dataset.node]=+nd.dataset.i;renderSkills();return}
+ const gb=t.closest("[data-gate]");if(gb){const id=gb.dataset.gate,nx=P.gate[id];P.gate["ok_"+id+nx]=true;P.levels[id]=nx;P.gate[id]=0;P.log.unshift({date:today(),t:T[id].name,to:"L"+(nx+1)+" "+T[id].lv[nx][0]});saveP();renderSkills();return}
+ if(t.id==="copyData"){navigator.clipboard?.writeText(JSON.stringify({P,SESS,DAYS},null,1)).then(()=>document.getElementById("copyMsg").textContent="Copied").catch(()=>document.getElementById("copyMsg").textContent="Copy was blocked by the browser")}
+});
+document.getElementById("customF").addEventListener("submit",e=>{e.preventDefault();const n=document.getElementById("cName").value.trim()||"Custom",g=+document.getElementById("cG").value;if(!g)return;const d=today();day(d).food.push({n,g,ts:Date.now()});saveDay(d);document.getElementById("cName").value="";document.getElementById("cG").value="";renderFuel()});
+document.getElementById("checkF").addEventListener("submit",e=>{e.preventDefault();const d=today(),c={};["weight","waist","pullups","pushups","hs","front","mid"].forEach(k=>{const v=document.getElementById("ck-"+k).value;if(v!=="")c[k]=+v});day(d).check={...(DAYS[d].check||{}),...c};saveDay(d);renderProg();renderSkills()});
+const ro=new ResizeObserver(()=>{if(view==="prog")document.querySelectorAll("[data-chart]").forEach(svg=>{})});
+setInterval(()=>{if(view==="today"&&!document.activeElement?.matches("input")){renderHero()}},60000);
+
+const msg=t=>document.getElementById("copyMsg").textContent=t;
+document.getElementById("expData").onclick=()=>{const b=new Blob([JSON.stringify({app:"forge",v:1,P,SESS,DAYS})],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="forge-backup-"+today()+".json";document.body.appendChild(a);a.click();a.remove();msg("Backup saved to Downloads")};
+document.getElementById("impFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!x.P||!x.DAYS)throw 0;applyData(x);lsSet();draft=null;render();msg("Backup restored")}catch(err){msg("That file isn't a Forge backup")}e.target.value=""};
+const nb=document.getElementById("notifBtn"),nm=document.getElementById("notifMsg");
+const nState=()=>{if(!("Notification"in window)){nm.textContent="Not supported here";nb.hidden=true}else if(Notification.permission==="granted"){nm.textContent="Notifications are on";nb.hidden=true}else if(Notification.permission==="denied")nm.textContent="Blocked. Turn them on in Android Settings → Apps → Forge → Notifications"};
+nState();nb.onclick=async()=>{try{await Notification.requestPermission()}catch(e){}nState()};
+if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+render();
+load();
+}
+</script>
+</body>
+</html>
