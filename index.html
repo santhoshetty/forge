@@ -229,7 +229,7 @@ select,input[type=number],input[type=text]{background:var(--bg);border:1.5px sol
  <div class="card warnc"><h3 style="font-size:22px">Backflip safety</h3><p>Levels 1–4 are drills you can do alone on grass. From level 5, the backflip itself, <b>you need a spotter who knows how to spot a backflip</b> (one hand on your lower back, one under your thighs) and soft grass, and you only go when you're fresh. The app won't unlock those levels until you confirm the checklist. Never practise flips on concrete, when tired, or straight after heavy leg work. A single lesson at a parkour or trampoline gym is the safest way to learn your first flip, if you ever get the chance.</p></div>
  <div class="card"><h3 style="font-size:22px">Notifications</h3><p class="muted">Lets the app alert you when rest is over, even with your screen locked.</p><button class="btn ghost sm" id="notifBtn">Turn on notifications</button> <span id="notifMsg" class="muted"></span></div>
  <div class="card"><h3 style="font-size:22px">Your data</h3><p class="muted">Everything is stored on this phone only. Save a backup file every few weeks, and before you change or reset your phone.</p><div class="row"><button class="btn ghost sm" id="expData">Download backup</button><label class="btn ghost sm" for="impFile" style="display:inline-grid;place-items:center">Restore backup</label><input type="file" id="impFile" accept="application/json,.json" hidden><button class="btn ghost sm" id="copyData">Copy as text</button></div><span id="copyMsg" class="muted"></span></div>
- <p class="muted" style="text-align:center">Forge version 2 · 29 Dec 2026</p>
+ <p class="muted" style="text-align:center">Forge version 3 · 29 Dec 2026</p>
 </section>
 <style>
 .week{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
@@ -382,10 +382,13 @@ const T={
   ["Freestanding HSPU negatives",5,2,4,"r","freestanding handstand push up negative","Balance in a freestanding handstand and lower slowly."],
   ["Freestanding HSPU",5,2,5,"r","freestanding handstand push up tutorial","Full freestanding reps."]]},
  dip:{name:"Dips",short:"Dips",rest:90,lv:[
-  ["Dip negatives",3,4,6,"r","dip negatives beginner","Lower for 4 s to 90° on the parallel bars."],
-  ["Parallel-bar dips",3,5,8,"r","parallel bar dip form","Lean slightly forward, shoulders below elbows, lock out at the top."],
+  ["Bench dips, bent knees",3,10,15,"r","bench dips bent knees proper form","Hands on a bench behind you, knees bent at 90°, feet flat. Lower until your elbows reach 90° and no deeper. Keep your hips close to the bench and your shoulders down."],
+  ["Bench dips, straight legs",3,10,15,"r","bench dips straight legs form","Legs straight with your heels on the ground. Elbows point straight back, stop at 90°."],
+  ["Bench dips, feet elevated",3,8,12,"r","feet elevated bench dips","Feet on a second bench or box, so more of your weight is on your arms. Stop at 90°."],
+  ["Parallel-bar dip negatives",3,4,6,"r","dip negatives beginner","Step up to the top with locked arms, then lower slowly for 4 s until your elbows reach 90°. Step down."],
+  ["Parallel-bar dips",3,5,8,"r","parallel bar dip form","Lean slightly forward, shoulders below your elbows at the bottom, lock out at the top."],
   ["Parallel-bar dips",4,8,12,"r","dips proper form","Controlled, full range."],
-  ["Parallel-bar dips",4,12,15,"r","how to do more dips","Volume. Needed for the muscle-up press-out."],
+  ["Parallel-bar dips",4,12,15,"r","how to do more dips","Volume. Builds the press-out for the muscle-up."],
   ["Straight-bar dips",4,5,8,"r","straight bar dip tutorial","Lean over the bar. This is the top half of a muscle-up."],
   ["Weighted dips",4,5,8,"r","weighted dips form","Backpack or dip belt. Add 2.5 kg when you hit 8."]]},
  lsit:{name:"L-sit",short:"L-sit",rest:75,lv:[
@@ -463,7 +466,7 @@ const EQ={
  row:li=>li===0?["Bar at chest height"]:li===2?["Bar at waist height","Bench"]:li<4?["Bar at waist height"]:["Pull-up bar"],
  push:li=>["Floor or mat"],
  vpush:li=>li===0?["Floor"]:li===1?["Bench"]:li<6?["Wall",...(li===3?["Folded towel or books"]:[])]:["Soft grass"],
- dip:li=>li<4?["Parallel bars"]:li===4?["Straight bar"]:["Parallel bars","Backpack or dip belt"],
+ dip:li=>li<2?["Bench or sturdy chair"]:li===2?["Bench","Second bench or box"]:li<7?["Parallel bars"]:li===7?["Straight bar"]:["Parallel bars","Backpack or dip belt"],
  lsit:li=>li===0?["Floor or mat"]:["Parallel bars"],
  hang:li=>["Pull-up bar"],
  flag:li=>li===0?["Floor or mat"]:li===1?["Bench"]:li===2?["Pull-up bar"]:["Vertical pole"],
@@ -504,9 +507,9 @@ function renderDayBar(d){
  const dp=document.getElementById("dPick");dp.min=START;dp.value=d;
  document.getElementById("dToday").hidden=(d===t);
 }
-const DEF_LV={hs:0,bf:0,pull:1,row:1,push:2,vpush:0,dip:1,lsit:0,hang:0,flag:0,squat:0,power:0,hinge:0,flever:0,planche:0};
+const DEF_LV={hs:0,bf:0,pull:1,row:1,push:2,vpush:0,dip:0,lsit:0,hang:0,flag:0,squat:0,power:0,hinge:0,flever:0,planche:0};
 
-let P={levels:{...DEF_LV},ready:{},miss:{},w:{},gate:{},log:[]};
+let P={v:3,levels:{...DEF_LV},ready:{},miss:{},w:{},gate:{},log:[]};
 let SESS={},DAYS={},COACH=null,db=null,loadedOK=false,useLocal=false;
 let draft=null, view="today", pickKey=null, viewDate=null, openSkill=null;
 
@@ -519,10 +522,10 @@ const saveP=()=>save("profile/main",P);
 const saveDay=d=>save("days/"+d,DAYS[d]);
 const saveSess=d=>save("sessions/"+d,SESS[d]);
 
-function applyData(x){if(!x)return;P={...P,...(x.P||{}),levels:{...DEF_LV,...(x.P?.levels||{})}};SESS=x.SESS||{};DAYS=x.DAYS||{}}
+function applyData(x){if(!x)return;const old=!(x.P&&x.P.v>=3);P={...P,...(x.P||{}),levels:{...DEF_LV,...(x.P?.levels||{})},v:3};if(old){P.levels.dip=0;P.ready={...P.ready,dip:0};P.miss={...P.miss,dip:0}}SESS=x.SESS||{};DAYS=x.DAYS||{}}
 function load(){
  const local=lsGet();
- if(local)applyData(local);
+ if(local){applyData(local);lsSet()}
  try{navigator.storage?.persist?.()}catch(e){}
  draft=null;
  setSync("Saved on this phone");
