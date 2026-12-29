@@ -224,7 +224,7 @@ select,input[type=number],input[type=text]{background:var(--bg);border:1.5px sol
  <div class="card"><h3 style="font-size:22px">Notifications</h3><p class="muted">Lets the app alert you when rest is over, even with your screen locked.</p><button class="btn ghost sm" id="notifBtn">Turn on notifications</button> <span id="notifMsg" class="muted"></span></div>
  <div class="card"><h3 style="font-size:22px">Your data</h3><p class="muted">Everything is stored on this phone only. Save a backup file every few weeks, and before you change or reset your phone.</p><div class="row"><button class="btn ghost sm" id="expData">Download backup</button><label class="btn ghost sm" for="impFile" style="display:inline-grid;place-items:center">Restore backup</label><input type="file" id="impFile" accept="application/json,.json" hidden><button class="btn ghost sm" id="copyData">Copy as text</button></div><span id="copyMsg" class="muted"></span></div>
  <div class="card"><h3 style="font-size:22px">Share Forge</h3><p class="muted">Anyone can open the link, add it to their phone and get their own plan. Their data stays on their phone and never mixes with yours.</p><button class="btn ghost sm" id="shareApp">Share the app link</button> <span id="shareMsg" class="muted"></span></div>
- <p class="muted" style="text-align:center">Forge version 4 · 29 Dec 2026</p>
+ <p class="muted" style="text-align:center">Forge version 5 · 29 Dec 2026</p>
 </section>
 <style>
 .week{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
@@ -278,7 +278,11 @@ nav.tabs button.on{color:var(--acc2);font-weight:700}
 <fieldset><legend>About you</legend>
 <label class="f" for="o-name">First name (optional)</label><input type="text" id="o-name" autocomplete="off" maxlength="30">
 <label class="f" for="o-weight">Weight (kg)</label><input type="number" id="o-weight" inputmode="decimal" min="35" max="250" step="0.1">
-<label class="f" for="o-goal">Main goal</label><select id="o-goal"><option value="muscle">Build muscle and strength</option><option value="fat">Lose fat and get defined</option><option value="skills">Learn skills (handstand, flips) and stay lean</option></select>
+<label class="f" for="o-height">Height (cm)</label><input type="number" id="o-height" inputmode="numeric" min="120" max="230">
+<label class="f" for="o-age">Age (18 or older)</label><input type="number" id="o-age" inputmode="numeric" min="18" max="90">
+<label class="f" for="o-sex">Sex (only used for the calorie estimate)</label><select id="o-sex"><option value="">Prefer not to say</option><option value="m">Male</option><option value="f">Female</option></select>
+<label class="f" for="o-goal">What do you want your body to do?</label><select id="o-goal"><option value="same">Stay about the same weight while I build strength and skills</option><option value="gain">Gain muscle</option><option value="lean">Get leaner</option></select>
+<p class="muted" style="margin:6px 0 0">Every plan trains skills, strength and mobility together. This only sets your protein and calorie estimates.</p>
 <label class="f" for="o-diet">What do you eat?</label><select id="o-diet"><option value="a">Everything</option><option value="c">Chicken and eggs, no fish or red meat</option><option value="e">Vegetarian, with eggs</option><option value="v">Vegetarian, no eggs (dairy is fine)</option><option value="n">Vegan</option></select>
 <label class="f" for="o-target">Daily protein target in grams (optional)</label><input type="number" id="o-target" inputmode="numeric" placeholder="Leave empty to calculate it for you">
 </fieldset>
@@ -297,7 +301,6 @@ nav.tabs button.on{color:var(--acc2);font-weight:700}
 <label class="f" for="o-hs">Handstand</label><select id="o-hs"><option value="0">Can't hold one yet</option><option value="1">About 30 s facing a wall</option><option value="4">A few seconds freestanding</option></select>
 </fieldset>
 <fieldset data-new><legend>Before you start</legend>
-<label class="chk"><input type="checkbox" id="o-18"> I am 18 or older</label>
 <p style="margin:12px 0 6px"><b>Do you have a heart condition, chest pain when you exercise, a current injury, or has a doctor told you to avoid intense exercise?</b></p>
 <label class="chk"><input type="radio" name="hq" value="no"> No</label>
 <label class="chk"><input type="radio" name="hq" value="yes"> Yes</label>
@@ -515,15 +518,18 @@ const CYC4=["UA","LA","UB","LB"];
 const ordD=n=>(n+6)%7;
 const dIdx=s=>Math.round(parse(s).getTime()/864e5);
 const fmtD=s=>{const d=parse(s);return DN[d.getDay()]+" "+d.getDate()+" "+d.toLocaleString("en-AU",{month:"short"})};
-const calcTarget=(w,g)=>{if(!w)return 100;const f={muscle:1.9,fat:2.1,skills:1.6}[g]||1.9;return Math.min(220,Math.max(60,Math.round(w*f/5)*5))};
-const legacyProfile=()=>({v:1,legacy:true,name:"",weight:null,goal:"muscle",diet:"c",days:[2,3,4,5],start:"2026-12-29",gym:"2027-01-13",target:130,manual:true,ok:true});
+const adjW=(w,h)=>{if(!w||!h)return w||0;const m=h/100,bmi=w/(m*m);if(bmi<=27)return w;const hw=25*m*m;return hw+0.25*(w-hw)};
+const calcTarget=(w,h,g)=>{if(!w)return 100;const f={gain:1.9,lean:2.1,same:1.6}[g]||1.9;return Math.min(220,Math.max(60,Math.round(adjW(w,h)*f/5)*5))};
+const calcKcal=p=>{if(!(p&&p.weight&&p.height&&p.age))return null;const sx={m:5,f:-161}[p.sex]??-78;const bmr=10*p.weight+6.25*p.height-5*p.age+sx;const maint=bmr*(1.2+0.05*p.days.length);const adj={gain:1.1,lean:0.85,same:1}[p.goal]||1;const r=x=>Math.round(x/50)*50;return{maint:r(maint),goal:r(Math.max(maint*adj,bmr))}};
+const legacyProfile=()=>({v:1,legacy:true,name:"",weight:null,goal:"gain",diet:"c",days:[2,3,4,5],start:"2026-12-29",gym:"2027-01-13",target:130,manual:true,ok:true});
 function applyProfile(){
  if(!PROF)return;
+ const gm={muscle:"gain",fat:"lean",skills:"same"};if(gm[PROF.goal])PROF.goal=gm[PROF.goal];
  START=PROF.start;GYM=PROF.gym||null;
  TRAIN=[...PROF.days].sort((a,b)=>ordD(a)-ordD(b));TORD=TRAIN.map(ordD);NDAYS=TRAIN.length;
  CYC=NDAYS===5?[...CYC4,"SK"]:CYC4;
  DIET=PROF.diet||"a";
- TARGET=PROF.manual&&PROF.target?PROF.target:calcTarget(PROF.weight,PROF.goal);
+ TARGET=PROF.manual&&PROF.target?PROF.target:calcTarget(PROF.weight,PROF.height,PROF.goal);
  FOODS=FD.filter(f=>f[2].includes(DIET));
 }
 const cntT=s=>{const o=ordD(parse(s).getDay());const m0=dIdx(START)-ordD(parse(START).getDay());const wk=Math.round((dIdx(s)-o-m0)/7);return wk*NDAYS+TORD.filter(x=>x<o).length};
@@ -818,12 +824,12 @@ const splitPct=()=>{const f=lastVal("front"),m=lastVal("mid");const p=v=>v==null
 
 /* ---------- fuel ---------- */
 const FD=[["Chicken breast 100 g",31,"ac"],["Chicken breast 150 g",47,"ac"],["Chicken thigh 100 g",25,"ac"],["Fish fillet 100 g",22,"a"],["Lean beef 100 g",26,"a"],["1 egg",6,"ace"],["3 eggs",18,"ace"],["Egg whites 100 g",11,"ace"],["Greek yogurt 170 g",17,"acev"],["Milk 250 ml",8,"acev"],["Whey scoop",24,"acev"],["Paneer 100 g",18,"acev"],["Tofu 150 g",14,"acevn"],["Tempeh 100 g",19,"acevn"],["Soy milk 250 ml",7,"acevn"],["Pea protein scoop",24,"acevn"],["Lentils 1 cup",18,"acevn"],["Chickpeas 1 cup",15,"acevn"],["Peanut butter 2 tbsp",7,"acevn"]];
-const GOALTXT={muscle:"Eat around maintenance calories or slightly above, and judge progress by strength, waist measurement and photos, not just the scale.",fat:"For fat loss, keep calories modestly below maintenance (about 300 to 500 kcal a day), keep protein high, and judge progress by waist measurement and photos, not just the scale.",skills:"Eat around maintenance and keep protein steady. Lighter body weight helps with handstands and levers, but don't diet hard."};
+const GOALTXT={gain:"Weigh yourself and measure your waist every 2 weeks. If your weight hasn't moved in 3 weeks, add about 100 kcal a day.",lean:"Judge progress by your waist measurement and photos as well as the scale. If your waist hasn't dropped in 3 weeks, trim about 100 kcal a day and keep protein the same.",same:"Judge progress by your strength, your skills and your waist measurement, not the scale."};
 function renderFuelInfo(){
- const w=PROF.weight;
- gid("fuelInfo").innerHTML=`<h3 style="font-size:22px">Your protein target: ${TARGET} g a day</h3><p>${w?`At ${w} kg that is about ${(TARGET/w).toFixed(1)} g per kg of body weight (research supports 1.6 to 2.2 g/kg for building muscle). `:""}Over a week that's <b>${TARGET*7} g</b>. ${PROF.manual?"You set this target yourself.":"It's worked out from your weight and goal. Change it in Plan → Edit profile."}</p><p class="muted">Spread it over 3 to 4 meals of 25 to 40 g, with one within 2 hours after training. ${GOALTXT[PROF.goal]||""}</p><p class="muted">This is general guidance, not medical advice. If you have kidney disease or any medical condition, or you're pregnant, check with your doctor before raising your protein intake.</p>`;
+ const w=PROF.weight,h=PROF.height,aw=adjW(w,h),usedAdj=w&&h&&Math.abs(aw-w)>0.5,k=calcKcal(PROF);
+ const kt=k?({gain:`To gain muscle, aim for about <b>${k.goal} kcal</b>, a small surplus of roughly 10%.`,lean:`To get leaner, aim for about <b>${k.goal} kcal</b>, a deficit of roughly 15%.`,same:"Eating around that keeps your weight steady while you build strength and skills."})[PROF.goal]:"";
+ gid("fuelInfo").innerHTML=`<h3 style="font-size:22px">Your protein target: ${TARGET} g a day</h3><p>${w?`That's about ${(TARGET/w).toFixed(1)} g per kg of body weight. `:""}Over a week that's <b>${TARGET*7} g</b>. ${PROF.manual?"You set this target yourself.":"It's worked out from your weight, height and goal."}${usedAdj&&!PROF.manual?` Your weight is well above the typical range for your height, so it's based on an adjusted weight of about ${Math.round(aw)} kg. That keeps the target from overshooting.`:""}</p>${k?`<p><b>Calories (rough estimate):</b> you probably maintain your weight at about <b>${k.maint} kcal</b> a day. ${kt}</p>`:`<p class="muted">Add your height and age in Plan → Edit profile to see a calorie estimate.</p>`}<p class="muted">Spread protein over 3 to 4 meals of 25 to 40 g, with one within 2 hours after training. ${GOALTXT[PROF.goal]||""}</p><p class="muted">These are estimates, not medical advice. If you have kidney disease or any medical condition, or you're pregnant, check with your doctor before changing your protein or calorie intake.</p>`;
 }
-
 function renderFuel(){
  renderFuelInfo();
  const d=today(),pr=protein(d);
@@ -868,7 +874,7 @@ function renderPlan(){
  else ph.push(`<div class="ph"><b>From ${fmtD(START)}</b><span>Bodyweight plan</span><p>Bars, floor and bands only. Week 1 also calibrates your starting levels. Add gym access any time in Edit profile.</p></div>`);
  ph.push(`<div class="ph"><b>Every 4th week</b><span>Deload + test</span><p>One less set on everything. Your last training day that week is test day: log your max reps and holds.</p></div>`);
  gid("phases").innerHTML=ph.join("");
- const GL={muscle:"Build muscle and strength",fat:"Lose fat and get defined",skills:"Learn skills and stay lean"};
+ const GL={gain:"Gain muscle",lean:"Get leaner",same:"Stay about the same weight"};
  gid("profCard").innerHTML=`<h3 style="font-size:22px">Your profile</h3><p class="muted">${PROF.name?esc(PROF.name)+" · ":""}${PROF.weight?PROF.weight+" kg · ":""}${GL[PROF.goal]||""} · ${NDAYS} days a week · ${TARGET} g protein a day</p><div class="row"><button class="btn ghost sm" id="editProf">Edit profile</button><button class="btn ghost sm" id="resetAll">Reset all data</button></div>`;
 }
 
@@ -879,7 +885,7 @@ function drawDays(){gid("o-days").innerHTML=dayOrder.map(n=>`<button type="butto
 function syncOnb(){gid("o-gymdw").hidden=gid("o-gym").value!=="date";gid("o-clrw").hidden=document.querySelector("input[name=hq]:checked")?.value!=="yes"}
 function openOnb(mode){
  onbMode=mode;const p=PROF||{};
- gid("o-name").value=p.name||"";gid("o-weight").value=p.weight||"";gid("o-goal").value=p.goal||"muscle";gid("o-diet").value=p.diet||"a";
+ gid("o-name").value=p.name||"";gid("o-weight").value=p.weight||"";gid("o-height").value=p.height||"";gid("o-age").value=p.age||"";gid("o-sex").value=p.sex||"";gid("o-goal").value=p.goal||"same";gid("o-diet").value=p.diet||"a";
  gid("o-target").value=p.manual&&p.target?p.target:"";
  onbDays=p.days?p.days.slice():[1,2,4,5];drawDays();
  gid("o-start").value=today();
@@ -895,11 +901,14 @@ function submitOnb(e){
  const v=id=>gid(id).value.trim(),err=m=>{gid("onbErr").textContent=m;gid("onbErr").scrollIntoView({block:"center"})};
  const w=+v("o-weight");
  if(!(w>=35&&w<=250))return err("Enter your weight in kg, between 35 and 250.");
+ const h=+v("o-height"),ag=+v("o-age"),sx=v("o-sex"),goal=v("o-goal");
+ if(!(h>=120&&h<=230))return err("Enter your height in cm, between 120 and 230.");
+ if(!(ag>=18&&ag<=90))return err("Forge is for adults. Enter your age (18 to 90).");
+ if(goal==="lean"&&w/((h/100)**2)<18.5)return err("At your height and weight, losing weight isn't recommended. Choose 'Stay about the same' or 'Gain muscle'.");
  if(onbDays.length<3||onbDays.length>5)return err("Pick 3 to 5 training days.");
  const tg=v("o-target")?+v("o-target"):null;
  if(tg!==null&&!(tg>=40&&tg<=300))return err("Protein target should be between 40 and 300 g, or leave it empty.");
  if(onbMode==="new"){
-  if(!gid("o-18").checked)return err("Forge is for adults. Please confirm that you are 18 or older.");
   const hq=document.querySelector("input[name=hq]:checked")?.value;
   if(!hq)return err("Please answer the health question.");
   if(hq==="yes"&&!gid("o-clr").checked)return err("Please check with your doctor before you start. Once they clear you, come back and tick the box.");
@@ -911,7 +920,7 @@ function submitOnb(e){
  const gs=v("o-gym");let gym=null;
  if(gs==="now")gym=onbMode==="new"?start:(PROF?.gym&&PROF.gym<=today()?PROF.gym:today());
  else if(gs==="date"){gym=v("o-gymdate");if(!gym)return err("Pick the date your gym access starts.")}
- const prof={v:1,legacy:false,name:v("o-name").slice(0,30),weight:w,goal:v("o-goal"),diet:v("o-diet"),days,start,gym,target:tg,manual:tg!==null,ok:true};
+ const prof={v:1,legacy:false,name:v("o-name").slice(0,30),weight:w,height:h,age:ag,sex:sx,goal,diet:v("o-diet"),days,start,gym,target:tg,manual:tg!==null,ok:true};
  if(onbMode==="new"){
   const lv={...DEF_LV,pull:lvlFrom(+v("o-pull")||0,[0,1,4,7,10,13]),push:lvlFrom(+v("o-push")||0,[0,5,10,20,25,35]),squat:(+v("o-squat")||0)<15?0:1,dip:+v("o-dip"),hs:+v("o-hs")};
   P={v:4,levels:lv,ready:{},miss:{},w:{},gate:{},log:[]};SESS={};DAYS={};
