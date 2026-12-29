@@ -1,33 +1,33 @@
-FORGE: install on your Pixel (about 5 minutes, free)
+FORGE: a calisthenics plan and tracker that lives on your phone
 
-The app has to be on a web address once so Chrome can install it.
-After that it runs like a normal app, works offline, and stores
-all your data on your phone.
+Forge builds a plan from a few questions (weight, goal, diet, training
+days, gym access, current level), tracks every session, adjusts your
+levels as you improve, and tracks protein. There are no accounts and no
+servers. Each person's data stays on their own phone.
 
-OPTION A: GitHub Pages (free, permanent)
-1. On a computer, sign in or sign up at github.com.
-2. Click "+" (top right), then "New repository". Name it: forge
-   Choose Public, then click "Create repository".
-3. Click "uploading an existing file", drag in ALL the files from this
-   folder (index.html, manifest.json, sw.js and the 3 icon PNGs),
-   then click "Commit changes".
-4. Go to Settings, then Pages. Under "Branch" choose "main" and "/ (root)",
-   then Save. Wait about 1 minute.
-5. Your app is at:  https://YOUR-USERNAME.github.io/forge/
+USE IT
+Open the app's web address in Chrome, then menu (three dots) > "Add to
+home screen" > "Install". Answer the questions on first open.
+To share it, open Plan > "Share the app link". Everyone who opens the
+link gets their own plan and their own data.
 
-OPTION B: Netlify Drop
-Go to app.netlify.com/drop, sign in, and drag this folder onto the page.
+PUBLISH YOUR OWN COPY (free, GitHub Pages)
+1. Sign in at github.com. Click "+", then "New repository". Name it: forge.
+   Choose Public, then "Create repository".
+2. Click "uploading an existing file", drag in ALL the files from this
+   folder (index.html, manifest.json, sw.js, the 3 icon PNGs), then commit.
+3. Settings > Pages > Branch "main", folder "/ (root)", Save.
+4. Your app is at https://YOUR-USERNAME.github.io/forge/ in about a minute.
+Updating: upload the new files over the old ones. User data stays on each phone.
 
-INSTALL ON THE PIXEL
-1. Open your app's address in Chrome on the phone.
-2. Tap the menu (three dots), then "Add to home screen" and choose "Install".
-3. Open Forge from your home screen. Go to Plan, then
-   "Turn on notifications" for rest-timer alerts.
-
-UPDATING
-To get a new version, upload the new files to the same place,
-replacing the old ones. Your data stays on the phone.
+NOTIFICATIONS
+Plan > "Turn on notifications" for rest-timer alerts.
 
 BACKUPS
-Plan, then "Download backup" saves a .json file. Use
-"Restore backup" to load it again, for example on a new phone.
+Plan > "Download backup" saves a .json file. "Restore backup" loads it again,
+for example on a new phone.
+
+SAFETY
+Forge gives general fitness guidance, not medical advice. Adults only.
+People with heart conditions, injuries, or a doctor's advice against hard
+exercise should get medical clearance first. Backflip levels need a spotter.

@@ -154,10 +154,7 @@ select,input[type=number],input[type=text]{background:var(--bg);border:1.5px sol
  <div id="foodLog"></div>
  <div class="sec"><h2>Last 14 days</h2><span class="muted">Target line at your daily goal</span></div>
  <div class="card" id="pbars"></div>
- <div class="card"><h3 style="font-size:22px">Your protein target: 130 g a day</h3>
-  <p>At 68 kg, aiming for about 1.9 g per kg of body weight (research supports 1.6 to 2.2 g/kg for building muscle) works out to <b>130 g a day, or 910 g a week</b>. You're at about 93 g a day now (648 g a week), so the gap is roughly <b>37 g a day</b>. That's about 3 eggs plus 60 g more chicken.</p>
-  <p class="muted">Spread it over 4 meals of 30 to 40 g, with one within 2 hours after training. For more definition, keep calories close to maintenance or slightly under, and judge progress by your waist measurement and photos, not just the scale. If your waist hasn't gone down after 3 weeks, cut about 200 kcal a day, mostly from snacks and oils, and keep protein the same.</p>
- </div>
+ <div class="card" id="fuelInfo"></div>
 </section>
 <style>
 .fuelTop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:10px}
@@ -210,14 +207,10 @@ select,input[type=number],input[type=text]{background:var(--bg);border:1.5px sol
 </style>
 
 <section class="view" id="v-plan">
- <div class="sec"><h2>Your week</h2><span class="muted">Sessions are 60 min, at the park at 5:30 am, before your swim</span></div>
+ <div class="sec"><h2>Your week</h2><span class="muted">Sessions are about 60 minutes</span></div>
  <div class="week" id="week"></div>
  <div class="sec"><h2>Phases</h2></div>
- <div class="phases">
-  <div class="ph"><b>Dec 29 – Jan 12</b><span>Park phase</span><p>Bars, grass and bands only. Week 1 also calibrates your starting levels.</p></div>
-  <div class="ph"><b>From Jan 13</b><span>Gym phase</span><p>Squat, Romanian deadlift (RDL), dumbbell press and lat pulldown are added to build strength. Calisthenics still comes first.</p></div>
-  <div class="ph"><b>Every 4th week</b><span>Deload + test</span><p>One less set on everything. Friday is test day: log your max reps and holds.</p></div>
- </div>
+ <div class="phases" id="phases"></div>
  <div class="sec"><h2>How it adapts</h2></div>
  <div class="card rules">
   <p><b>Level up.</b> Every move has a rep or hold range, like 4 × 5–8. Hit the top of the range on every set in 2 sessions and the app moves you up a level. If you rate it Easy while hitting the top, you level up straight away.</p>
@@ -226,10 +219,12 @@ select,input[type=number],input[type=text]{background:var(--bg);border:1.5px sol
   <p><b>Unlocks.</b> Front lever opens when you reach 8–12 pull-ups. Planche opens when you reach pseudo-planche push-ups.</p>
   <p><b>Accountability.</b> The Today screen flags missed sessions, protein shortfalls, moves that are close to levelling up and moves that are stuck. Turn on notifications below so you get an alert when your rest timer ends, even with the screen off.</p>
  </div>
- <div class="card warnc"><h3 style="font-size:22px">Backflip safety</h3><p>Levels 1–4 are drills you can do alone on grass. From level 5, the backflip itself, <b>you need a spotter who knows how to spot a backflip</b> (one hand on your lower back, one under your thighs) and soft grass, and you only go when you're fresh. The app won't unlock those levels until you confirm the checklist. Never practise flips on concrete, when tired, or straight after heavy leg work. A single lesson at a parkour or trampoline gym is the safest way to learn your first flip, if you ever get the chance.</p></div>
+ <div class="card warnc"><h3 style="font-size:22px">Safety first</h3><p>Forge gives general fitness guidance, not medical advice, and you train at your own risk. Stop if you feel sharp pain, dizziness or chest pain, and see a doctor if it doesn't settle. Handstands, flips and strength moves can cause injury, so warm up properly and never train through pain.</p><p><b>Backflips:</b> levels 1–4 are drills you can do alone on grass. From level 5, the backflip itself, <b>you need a spotter who knows how to spot a backflip</b> (one hand on your lower back, one under your thighs) and soft grass, and you only go when you're fresh. The app won't unlock those levels until you confirm the checklist. Never practise flips on concrete, when tired, or straight after heavy leg work. A lesson at a gymnastics, parkour or trampoline gym is the safest way to learn your first flip.</p></div>
+ <div class="card" id="profCard"></div>
  <div class="card"><h3 style="font-size:22px">Notifications</h3><p class="muted">Lets the app alert you when rest is over, even with your screen locked.</p><button class="btn ghost sm" id="notifBtn">Turn on notifications</button> <span id="notifMsg" class="muted"></span></div>
  <div class="card"><h3 style="font-size:22px">Your data</h3><p class="muted">Everything is stored on this phone only. Save a backup file every few weeks, and before you change or reset your phone.</p><div class="row"><button class="btn ghost sm" id="expData">Download backup</button><label class="btn ghost sm" for="impFile" style="display:inline-grid;place-items:center">Restore backup</label><input type="file" id="impFile" accept="application/json,.json" hidden><button class="btn ghost sm" id="copyData">Copy as text</button></div><span id="copyMsg" class="muted"></span></div>
- <p class="muted" style="text-align:center">Forge version 3 · 29 Dec 2026</p>
+ <div class="card"><h3 style="font-size:22px">Share Forge</h3><p class="muted">Anyone can open the link, add it to their phone and get their own plan. Their data stays on their phone and never mixes with yours.</p><button class="btn ghost sm" id="shareApp">Share the app link</button> <span id="shareMsg" class="muted"></span></div>
+ <p class="muted" style="text-align:center">Forge version 4 · 29 Dec 2026</p>
 </section>
 <style>
 .week{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
@@ -277,6 +272,59 @@ nav.tabs button.on{color:var(--acc2);font-weight:700}
  <button data-v="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Plan</button>
 </nav>
 <div class="modal" id="modal"><div class="mbox" id="mbox"></div></div>
+<div class="onb" id="onb" hidden><div class="onbIn"><form id="onbF" novalidate>
+<h1 class="disp" id="onbT">Build your plan</h1>
+<p class="muted" id="onbI">Answer a few questions and Forge builds a calisthenics plan for you. It takes about a minute. You'll need a pull-up bar, floor space and a bench or sturdy chair. A resistance band helps. Everything stays on this phone: no accounts, no servers.</p>
+<fieldset><legend>About you</legend>
+<label class="f" for="o-name">First name (optional)</label><input type="text" id="o-name" autocomplete="off" maxlength="30">
+<label class="f" for="o-weight">Weight (kg)</label><input type="number" id="o-weight" inputmode="decimal" min="35" max="250" step="0.1">
+<label class="f" for="o-goal">Main goal</label><select id="o-goal"><option value="muscle">Build muscle and strength</option><option value="fat">Lose fat and get defined</option><option value="skills">Learn skills (handstand, flips) and stay lean</option></select>
+<label class="f" for="o-diet">What do you eat?</label><select id="o-diet"><option value="a">Everything</option><option value="c">Chicken and eggs, no fish or red meat</option><option value="e">Vegetarian, with eggs</option><option value="v">Vegetarian, no eggs (dairy is fine)</option><option value="n">Vegan</option></select>
+<label class="f" for="o-target">Daily protein target in grams (optional)</label><input type="number" id="o-target" inputmode="numeric" placeholder="Leave empty to calculate it for you">
+</fieldset>
+<fieldset><legend>Your week</legend>
+<p class="muted" style="margin:0 0 8px">Pick 3 to 5 training days. <span id="o-dcount"></span></p><div class="days" id="o-days"></div>
+<div data-new><label class="f" for="o-start">Start date</label><input type="date" id="o-start"></div>
+<label class="f" for="o-gym">Gym access</label><select id="o-gym"><option value="none">No gym, bodyweight only</option><option value="now">I have a gym now</option><option value="date">I'll get gym access on a date</option></select>
+<div id="o-gymdw" hidden><label class="f" for="o-gymdate">Gym access starts</label><input type="date" id="o-gymdate"></div>
+</fieldset>
+<fieldset data-new><legend>Where you are now</legend>
+<p class="muted" style="margin:0">Best guesses are fine. Forge adjusts as you train.</p>
+<label class="f" for="o-pull">Pull-ups in a row</label><input type="number" id="o-pull" inputmode="numeric" min="0" max="60" placeholder="0">
+<label class="f" for="o-push">Push-ups in a row</label><input type="number" id="o-push" inputmode="numeric" min="0" max="200" placeholder="0">
+<label class="f" for="o-squat">Bodyweight squats in a row</label><input type="number" id="o-squat" inputmode="numeric" min="0" max="300" placeholder="0">
+<label class="f" for="o-dip">Dips</label><select id="o-dip"><option value="0">Not yet, or I've never tried</option><option value="1">I can do bench dips</option><option value="4">A few parallel-bar dips (1 to 4)</option><option value="5">5 or more parallel-bar dips</option></select>
+<label class="f" for="o-hs">Handstand</label><select id="o-hs"><option value="0">Can't hold one yet</option><option value="1">About 30 s facing a wall</option><option value="4">A few seconds freestanding</option></select>
+</fieldset>
+<fieldset data-new><legend>Before you start</legend>
+<label class="chk"><input type="checkbox" id="o-18"> I am 18 or older</label>
+<p style="margin:12px 0 6px"><b>Do you have a heart condition, chest pain when you exercise, a current injury, or has a doctor told you to avoid intense exercise?</b></p>
+<label class="chk"><input type="radio" name="hq" value="no"> No</label>
+<label class="chk"><input type="radio" name="hq" value="yes"> Yes</label>
+<div id="o-clrw" hidden><p class="muted">Please see a doctor before you start a program like this.</p><label class="chk"><input type="checkbox" id="o-clr"> My doctor has cleared me to train</label></div>
+<label class="chk" style="margin-top:12px"><input type="checkbox" id="o-ack"> I understand Forge gives general fitness guidance, not medical advice, and I train at my own risk. Handstands, flips and strength moves can cause injury.</label>
+</fieldset>
+<p id="onbErr" class="oerr" role="alert"></p>
+<div class="row"><button class="btn" id="onbGo" type="submit">Start my plan</button><button class="btn ghost" id="onbCancel" type="button" hidden>Cancel</button></div>
+<p class="muted" style="margin-top:14px">Weight is in kg. Fonts load from Google Fonts; nothing else leaves your phone.</p>
+</form></div></div>
+<style>
+.onb{position:fixed;inset:0;z-index:200;background:var(--bg);overflow-y:auto}
+.onb[hidden]{display:none}
+.onbIn{max-width:560px;margin:0 auto;padding:22px 16px 60px}
+.onb h1{font-size:54px}
+.onb fieldset{border:0;border-top:1px solid var(--line);padding:14px 0 0;margin:20px 0 0}
+.onb fieldset[hidden]{display:none}
+.onb legend{font:700 26px "Barlow Condensed",sans-serif;padding:0 8px 0 0}
+.onb label.f{display:block;margin:12px 0 4px;font-weight:600;font-size:15px}
+.onb input[type=text],.onb input[type=number],.onb input[type=date],.onb select{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);min-height:46px}
+.chk{display:flex;gap:10px;align-items:flex-start;margin:8px 0;font-size:15px}
+.chk input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--acc)}
+.days{display:flex;flex-wrap:wrap;gap:8px}
+.dayc{padding:10px 14px;border-radius:12px;background:var(--card2);font-weight:600;min-width:52px;min-height:46px}
+.dayc.on{background:var(--acc);color:#fff}
+.oerr{color:var(--acc2);font-weight:600;min-height:1.4em;margin:14px 0 8px}
+</style>
 
 <style>
 .daybar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px;align-items:center;margin-top:18px}
@@ -315,7 +363,9 @@ details.sk.locked{opacity:.7}
 </style>
 <script>
 {
-const START="2026-12-29", GYM="2027-01-13", TARGET=130, LS="forge-v1";
+let START="2026-12-29", GYM=null, TARGET=100, TRAIN=[2,3,4,5], TORD=[1,2,3,4], NDAYS=4, CYC=["UA","LA","UB","LB"], DIET="a", PROF=null, FOODS=[];
+const LS="forge-v1";
+const gid=id=>document.getElementById(id);
 const yt=q=>"https://www.youtube.com/results?search_query="+encodeURIComponent(q);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pad=n=>String(n).padStart(2,"0");
@@ -327,7 +377,7 @@ const cur=()=>viewDate||today();
 const DN=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 const weekNo=s=>Math.floor((parse(s)-parse(START))/864e5/7)+1;
 const isDeload=s=>{const w=weekNo(s);return w>0&&w%4===0};
-const gymOn=s=>s>=GYM;
+const gymOn=s=>!!GYM&&s>=GYM;
 
 /* level: [name, sets, lo, hi, unit(r|s|rs = reps per side), video query, cue, flag] */
 const T={
@@ -366,6 +416,8 @@ const T={
   ["Archer rows",3,5,8,"rs","archer row calisthenics","One arm pulls, the other stays straight. Reps are per side."],
   ["Tuck front lever rows",3,5,8,"r","tuck front lever row","Hold a tuck lever and row your hips toward the bar."]]},
  push:{name:"Push-ups → planche",short:"Push-ups",rest:90,lv:[
+  ["Incline push-ups (waist-height bar)",3,8,15,"r","incline push up proper form","Hands on a bar or rail at waist height, body in one straight line. Chest touches the bar."],
+  ["Low incline push-ups (bench)",3,8,15,"r","incline push up on bench form","Hands on a bench, same straight line. Chest touches the bench."],
   ["Push-ups",3,15,25,"r","perfect push up form","Elbows at 45°, body rigid, chest touches the floor."],
   ["Tempo push-ups (3 s down)",4,10,15,"r","tempo push ups","3 s down, 1 s pause, drive up."],
   ["Diamond push-ups",4,8,12,"r","diamond push up form","Hands together under your chest, elbows tight to your sides."],
@@ -411,6 +463,7 @@ const T={
   ["Straddle human flag",5,3,8,"s","straddle human flag","Open your legs wide. Hips stay level."],
   ["Full human flag",5,3,10,"s","full human flag tutorial","Legs together, body parallel to the ground."]]},
  squat:{name:"Pistol squat",short:"Legs",rest:90,lv:[
+  ["Bodyweight squats",3,12,20,"r","bodyweight squat proper form","Feet shoulder-width, chest up, sit until your thighs are parallel. Knees track over your toes."],
   ["Bulgarian split squats",3,8,12,"rs","bulgarian split squat form","Back foot on a bench, front shin roughly vertical. Reps are per leg."],
   ["Assisted shrimp squats",3,5,8,"rs","shrimp squat progression","Hold your back foot, hold a pole for balance. Back knee touches the ground."],
   ["Assisted pistol (hold a pole)",3,5,8,"rs","assisted pistol squat progression","Go deep with a straight leg out front and your heel down."],
@@ -432,7 +485,7 @@ const T={
   ["One-leg front lever",5,6,12,"s","one leg front lever","One leg straight. Switch legs each set."],
   ["Straddle front lever",5,5,10,"s","straddle front lever","Legs wide, body horizontal."],
   ["Full front lever",5,3,8,"s","full front lever","Legs together, body like a plank."]]},
- planche:{name:"Planche",short:"Planche",rest:120,unlock:()=>P.levels.push>=4,ul:"Unlocks at pseudo-planche push-ups",lv:[
+ planche:{name:"Planche",short:"Planche",rest:120,unlock:()=>P.levels.push>=6,ul:"Unlocks at pseudo-planche push-ups",lv:[
   ["Planche lean",4,15,30,"s","planche lean tutorial","Arms straight, lean your shoulders forward of your hands, protract."],
   ["Tuck planche",5,8,15,"s","tuck planche tutorial FitnessFAQs","Feet off the ground, knees tucked, rounded upper back."],
   ["Advanced tuck planche",5,8,15,"s","advanced tuck planche","Flat back, hips level with your shoulders."],
@@ -455,22 +508,40 @@ const S={
  LA:{t:"Lower A",s:"Legs + backflip + front splits",items:["warmL","bf","power","squat","hinge","flag","g_squat","mobF"]},
  UB:{t:"Upper B",s:"Pull + core",items:["warmU","hs","pull","row","push","hang","g_pull","flever"]},
  LB:{t:"Lower B",s:"Power + L-sit + middle splits",items:["warmL","bf","hs","power","squat","lsit","g_rdl","mobM"]},
+ SK:{t:"Skills + mobility",s:"Handstand, flips, L-sit + splits",items:["warmU","hs","vpush","bf","lsit","hang","mobM"]},
  REST:{t:"Recovery day",s:"Mobility + splits · 15 min",items:["mobR"]}
 };
-const DOW={2:"UA",3:"LA",4:"UB",5:"LB"};
+const CYC4=["UA","LA","UB","LB"];
+const ordD=n=>(n+6)%7;
+const dIdx=s=>Math.round(parse(s).getTime()/864e5);
+const fmtD=s=>{const d=parse(s);return DN[d.getDay()]+" "+d.getDate()+" "+d.toLocaleString("en-AU",{month:"short"})};
+const calcTarget=(w,g)=>{if(!w)return 100;const f={muscle:1.9,fat:2.1,skills:1.6}[g]||1.9;return Math.min(220,Math.max(60,Math.round(w*f/5)*5))};
+const legacyProfile=()=>({v:1,legacy:true,name:"",weight:null,goal:"muscle",diet:"c",days:[2,3,4,5],start:"2026-12-29",gym:"2027-01-13",target:130,manual:true,ok:true});
+function applyProfile(){
+ if(!PROF)return;
+ START=PROF.start;GYM=PROF.gym||null;
+ TRAIN=[...PROF.days].sort((a,b)=>ordD(a)-ordD(b));TORD=TRAIN.map(ordD);NDAYS=TRAIN.length;
+ CYC=NDAYS===5?[...CYC4,"SK"]:CYC4;
+ DIET=PROF.diet||"a";
+ TARGET=PROF.manual&&PROF.target?PROF.target:calcTarget(PROF.weight,PROF.goal);
+ FOODS=FD.filter(f=>f[2].includes(DIET));
+}
+const cntT=s=>{const o=ordD(parse(s).getDay());const m0=dIdx(START)-ordD(parse(START).getDay());const wk=Math.round((dIdx(s)-o-m0)/7);return wk*NDAYS+TORD.filter(x=>x<o).length};
+const keyFor=d=>{if(d<START)return"REST";if(!TRAIN.includes(parse(d).getDay()))return"REST";return CYC[(cntT(d)-cntT(START))%CYC.length]};
+const isTestDay=d=>isDeload(d)&&keyFor(d)!=="REST"&&ordD(parse(d).getDay())===TORD[TORD.length-1];
 const spotLv=(id,li)=>T[id].lv[li][7]==="spot";
 const EQ={
  hs:li=>li<3?["Wall"]:["Soft grass or open space"],
  bf:li=>["Soft grass or mat",...(spotLv("bf",li)?["Spotter who can spot backflips"]:[])],
  pull:li=>["Pull-up bar",...(li===0?["Bench or box to jump up"]:[]),...(li===7?["Resistance band"]:[])],
  row:li=>li===0?["Bar at chest height"]:li===2?["Bar at waist height","Bench"]:li<4?["Bar at waist height"]:["Pull-up bar"],
- push:li=>["Floor or mat"],
+ push:li=>li===0?["Bar or rail at waist height"]:li===1?["Bench or sturdy box"]:["Floor or mat"],
  vpush:li=>li===0?["Floor"]:li===1?["Bench"]:li<6?["Wall",...(li===3?["Folded towel or books"]:[])]:["Soft grass"],
  dip:li=>li<2?["Bench or sturdy chair"]:li===2?["Bench","Second bench or box"]:li<7?["Parallel bars"]:li===7?["Straight bar"]:["Parallel bars","Backpack or dip belt"],
  lsit:li=>li===0?["Floor or mat"]:["Parallel bars"],
  hang:li=>["Pull-up bar"],
  flag:li=>li===0?["Floor or mat"]:li===1?["Bench"]:li===2?["Pull-up bar"]:["Vertical pole"],
- squat:li=>li===0?["Bench"]:li<3?["Pole or bar to hold"]:li===3?["Bench or box"]:["Open space"],
+ squat:li=>li===0?["Floor"]:li===1?["Bench"]:li<4?["Pole or bar to hold"]:li===4?["Bench or box"]:["Open space"],
  power:li=>li===2?["Bench or box","Grass or flat ground"]:["Grass or flat ground"],
  hinge:li=>li===0?["Floor or mat"]:["A way to anchor your feet (low bar, bench or a partner)","Mat for your hands"],
  flever:li=>["Pull-up bar"],
@@ -509,33 +580,43 @@ function renderDayBar(d){
 }
 const DEF_LV={hs:0,bf:0,pull:1,row:1,push:2,vpush:0,dip:0,lsit:0,hang:0,flag:0,squat:0,power:0,hinge:0,flever:0,planche:0};
 
-let P={v:3,levels:{...DEF_LV},ready:{},miss:{},w:{},gate:{},log:[]};
+let P={v:4,levels:{...DEF_LV},ready:{},miss:{},w:{},gate:{},log:[]};
 let SESS={},DAYS={},COACH=null,db=null,loadedOK=false,useLocal=false;
 let draft=null, view="today", pickKey=null, viewDate=null, openSkill=null;
 
 /* ---------- storage ---------- */
 const lsGet=()=>{try{return JSON.parse(localStorage.getItem(LS)||"null")}catch(e){return null}};
-const lsSet=()=>{try{localStorage.setItem(LS,JSON.stringify({P,SESS,DAYS}))}catch(e){}};
+const lsSet=()=>{try{localStorage.setItem(LS,JSON.stringify({P,SESS,DAYS,PROF}))}catch(e){}};
 const setSync=t=>{document.getElementById("sync").textContent=t};
 function save(){lsSet();setSync("Saved on this phone")}
 const saveP=()=>save("profile/main",P);
 const saveDay=d=>save("days/"+d,DAYS[d]);
 const saveSess=d=>save("sessions/"+d,SESS[d]);
 
-function applyData(x){if(!x)return;const old=!(x.P&&x.P.v>=3);P={...P,...(x.P||{}),levels:{...DEF_LV,...(x.P?.levels||{})},v:3};if(old){P.levels.dip=0;P.ready={...P.ready,dip:0};P.miss={...P.miss,dip:0}}SESS=x.SESS||{};DAYS=x.DAYS||{}}
+function applyData(x){
+ if(!x)return;
+ const pv=x.P?.v||0;
+ P={...P,...(x.P||{}),levels:{...DEF_LV,...(x.P?.levels||{})}};
+ if(x.P&&pv<3){P.levels.dip=0;P.ready={...P.ready,dip:0};P.miss={...P.miss,dip:0}}
+ if(x.P&&pv<4){if(x.P.levels?.push!=null)P.levels.push=x.P.levels.push+2;if(x.P.levels?.squat!=null)P.levels.squat=x.P.levels.squat+1}
+ P.v=4;
+ SESS=x.SESS||{};DAYS=x.DAYS||{};
+ PROF=x.PROF||(x.P?legacyProfile():null);
+ applyProfile();
+}
 function load(){
  const local=lsGet();
  if(local){applyData(local);lsSet()}
  try{navigator.storage?.persist?.()}catch(e){}
  draft=null;
  setSync("Saved on this phone");
+ if(!PROF){openOnb("new");return}
  render();
 }
 
 /* ---------- helpers ---------- */
 const day=d=>DAYS[d]||(DAYS[d]={date:d,food:[],mob:false});
 const protein=d=>(DAYS[d]?.food||[]).reduce((a,f)=>a+(+f.g||0),0);
-const keyFor=d=>DOW[parse(d).getDay()]||"REST";
 function rx(id,d){
  const t=T[id];
  if(t.gym){const w=P.w[id]??t.w0;let sets=t.sets;if(isDeload(d))sets=Math.max(2,sets-1);return{name:t.name,sets,lo:t.lo,hi:t.hi,unit:"r",q:t.q,cue:t.cue,w,gym:1}}
@@ -568,14 +649,22 @@ function ringSVG(frac,col,size=76,stroke=9,label=""){
 }
 
 /* ---------- render: hero + today ---------- */
+function sugg(left){
+ left=Math.max(10,left);
+ const e=Math.ceil(left/6),yg=Math.ceil(left/17),pn=Math.ceil(left/18),tf=Math.ceil(left/14),ch=Math.max(25,Math.round(left/0.31/25)*25);
+ if(DIET==="a"||DIET==="c")return `<b>${ch} g cooked chicken</b>, or ${e} eggs, or a mix of both`;
+ if(DIET==="e")return `<b>${e} eggs</b>, or ${yg} Greek yogurts (170 g each), or a mix with lentils`;
+ if(DIET==="v")return `<b>${yg} Greek yogurts (170 g each)</b>, or ${pn} servings of paneer (100 g), or a mix with lentils`;
+ return `<b>${tf} servings of tofu (150 g)</b>, or ${pn} cups of lentils, or a mix with a scoop of pea protein`;
+}
 function renderHero(){
  const d=cur(),w=weekNo(d),k=pickKey||keyFor(d);
  document.getElementById("heroTitle").textContent=view==="today"?(k==="REST"?"Recovery day":S[k].t+" · "+S[k].s):({skills:"Skill tree",fuel:"Protein",prog:"Progress",plan:"The plan"})[view];
  const dt=parse(d);
- document.getElementById("heroSub").textContent=`${DN[dt.getDay()]} ${dt.getDate()} ${dt.toLocaleString("en-AU",{month:"short"})} · ${w<1?"Starts Tue 29 Dec":"Week "+w}`;
+ document.getElementById("heroSub").textContent=`${DN[dt.getDay()]} ${dt.getDate()} ${dt.toLocaleString("en-AU",{month:"short"})} · ${w<1?"Starts "+fmtD(START):"Week "+w}`;
  const chips=[];
  if(d>today())chips.push("<b>Preview</b>");
- if(w>=1)chips.push(gymOn(d)?"Gym phase":"Park phase");
+ if(w>=1)chips.push(gymOn(d)?"Gym phase":GYM?"Bodyweight phase":"Bodyweight plan");
  if(isDeload(d))chips.push("<b>Deload + test week</b>");
  chips.push(`🔥 ${streak()} session streak`.replace("🔥 ",""));
  document.getElementById("heroChips").innerHTML=chips.map((c,i)=>`<span class="chip${/Deload|Preview/.test(c)?" hot":""}">${c}</span>`).join("");
@@ -584,7 +673,7 @@ function renderRings(){
  const d=today(),pr=protein(d),ws=weekStats(d);
  document.getElementById("rings").innerHTML=[
   [pr/TARGET,"var(--acc)",`${Math.round(pr)}/${TARGET} g`,"Protein today"],
-  [ws.s/4,"var(--steel)",`${ws.s}/4`,"Sessions this week"],
+  [ws.s/NDAYS,"var(--steel)",`${ws.s}/${NDAYS}`,"Sessions this week"],
   [Math.min(1,streak()/12),"var(--ok)",`${streak()}`,"Session streak"]
  ].map(([f,c,b,s])=>`<div class="ring">${ringSVG(f,c)}<b>${b}</b><span>${s}</span></div>`).join("");
 }
@@ -593,16 +682,16 @@ function renderNudges(){
  const near=Object.keys(P.ready||{}).filter(k=>P.ready[k]>=1&&T[k]&&!T[k].gym).map(k=>T[k].short||T[k].name);
  if(near.length)out.push(`<div class="nudge coach"><b>Coach:</b> You're 1 good session away from levelling up in ${esc(near.join(", "))}. Hit the top of the range on every set next time.</div>`);
  const wk=Array.from({length:7},(_,i)=>protein(addDays(d,i-7))),avg=wk.reduce((a,b)=>a+b,0)/7;
- if(d>addDays(START,6)&&avg<TARGET*0.85)out.push(`<div class="nudge coach"><b>Coach:</b> You've averaged ${Math.round(avg)} g of protein a day over the last week. Add 3 eggs at breakfast and 100 g more chicken at lunch to close the gap.</div>`);
+ if(d>addDays(START,6)&&avg<TARGET*0.85)out.push(`<div class="nudge coach"><b>Coach:</b> You've averaged ${Math.round(avg)} g of protein a day over the last week. Add about ${sugg(TARGET-avg)} each day to close the gap.</div>`);
  const stuck=Object.keys(DEF_LV).filter(k=>{if(T[k].unlock&&!T[k].unlock())return false;const last=(P.log||[]).find(l=>l.t===T[k].name);const since=last?last.date:START;return d>=addDays(since,21)&&weekNo(d)>=4});
  if(stuck.length&&Object.keys(SESS).length>6)out.push(`<div class="nudge coach"><b>Coach:</b> ${esc(stuck.slice(0,3).map(k=>T[k].short||T[k].name).join(", "))} ${stuck.length>1?"haven't":"hasn't"} moved in 3 weeks. Watch the form video again, then try slower reps or add one extra set.</div>`);
- if(d<START)out.push(`<div class="nudge">Program starts <b>Tuesday 29 Dec</b> with Upper A. Week 1 sets your starting levels, so log honest numbers and rate each move.</div>`);
+ if(d<START)out.push(`<div class="nudge">Program starts <b>${fmtD(START)}</b> with ${S[keyFor(START)].t}. Week 1 sets your starting levels, so log honest numbers and rate each move.</div>`);
  const y=addDays(d,-1);
  if(y>=START&&keyFor(y)!=="REST"&&!sessionDone(y))out.push(`<div class="nudge">You missed <b>${S[keyFor(y)].t}</b> yesterday. You can do it today using the session picker, or tomorrow on your rest day.</div>`);
  const pr=protein(d),left=TARGET-pr;
- if(left>0&&h>=13)out.push(`<div class="nudge">${Math.round(left)} g of protein to go today. That's about <b>${Math.round(left/0.31/25)*25} g cooked chicken</b>, or ${Math.ceil(left/6)} eggs, or a mix of both.</div>`);
+ if(left>0&&h>=13)out.push(`<div class="nudge">${Math.round(left)} g of protein to go today. That's about ${sugg(left)}.</div>`);
  if(left<=0)out.push(`<div class="nudge good">Protein target hit today 💪`.replace(" 💪","")+`. Nice work.</div>`);
- if(isDeload(d)&&parse(d).getDay()===5)out.push(`<div class="nudge">It's test day. After your session, log max pull-ups, push-ups, handstand hold and split distances in Progress → Check-in.</div>`);
+ if(isTestDay(d))out.push(`<div class="nudge">It's test day. After your session, log max pull-ups, push-ups, handstand hold and split distances in Progress → Check-in.</div>`);
  const gates=Object.keys(P.gate||{}).filter(k=>P.gate[k]);
  if(gates.length)out.push(`<div class="nudge">You've earned a safety-gated level in <b>${gates.map(g=>T[g].name).join(", ")}</b>. Go to Skills to confirm the checklist before you unlock it.</div>`);
  document.getElementById("nudges").innerHTML=out.join("");
@@ -628,7 +717,7 @@ function renderToday(){
   const r=rx(id,d);mins+=Math.round(r.sets*((r.unit==="s"?r.hi/60:1)+(t.rest||90)/60));
   html+=exCard(id,r,d);
  }
- if(k!=="REST")html+=`<div class="finish"><button class="btn" id="finishBtn">${draft.done?"Update session":"Finish session"}</button><span class="muted" style="align-self:center">About ${mins} min, then your swim${draft.done?" · already logged ✓".replace(" ✓",""):""}</span></div>`;
+ if(k!=="REST")html+=`<div class="finish"><button class="btn" id="finishBtn">${draft.done?"Update session":"Finish session"}</button><span class="muted" style="align-self:center">About ${mins} min${draft.done?" · already logged ✓".replace(" ✓",""):""}</span></div>`;
  else html+=`<div class="finish"><button class="btn" id="mobDone">${DAYS[d]?.mob?"Recovery done":"Mark recovery done"}</button></div>`;
  const fut=d>today(),past=d<today();
  const banner=fut?`<div class="nudge coach"><b>Preview.</b> This uses your current levels, which can change after the sessions before this day. You can log sets once the day arrives.</div>`:past?`<div class="nudge"><b>${DN[parse(d).getDay()]} ${parse(d).getDate()}</b> is in the past. Anything you log here counts for that day.</div>`:"";
@@ -695,7 +784,7 @@ function finish(){
 }
 function showSummary(ch){
  const ws=weekStats(today());
- document.getElementById("mbox").innerHTML=`<h2 class="burst">Session logged</h2><p class="muted">${ws.s}/4 sessions this week · streak ${streak()}</p>${ch.length?ch.map(([n,t,k])=>`<div class="up"><i>${k==="up"?"▲":k==="down"?"▼":k==="gate"?"!":"→"}</i><div><b>${esc(n)}</b><br><span class="muted">${esc(t)}</span></div></div>`).join(""):`<p>No level changes this time. Keep hitting your numbers.</p>`}<p style="margin-top:14px"><b>Now:</b> swim, then eat 35–45 g of protein within 2 hours.</p><button class="btn" id="closeM" style="margin-top:8px">Done</button>`;
+ document.getElementById("mbox").innerHTML=`<h2 class="burst">Session logged</h2><p class="muted">${ws.s}/${NDAYS} sessions this week · streak ${streak()}</p>${ch.length?ch.map(([n,t,k])=>`<div class="up"><i>${k==="up"?"▲":k==="down"?"▼":k==="gate"?"!":"→"}</i><div><b>${esc(n)}</b><br><span class="muted">${esc(t)}</span></div></div>`).join(""):`<p>No level changes this time. Keep hitting your numbers.</p>`}<p style="margin-top:14px"><b>Now:</b> eat 30–40 g of protein within 2 hours.</p><button class="btn" id="closeM" style="margin-top:8px">Done</button>`;
  document.getElementById("modal").classList.add("on");
 }
 
@@ -728,8 +817,15 @@ const splitTxt=()=>{const f=lastVal("front"),m=lastVal("mid");return f==null&&m=
 const splitPct=()=>{const f=lastVal("front"),m=lastVal("mid");const p=v=>v==null?0:Math.max(0,Math.min(100,100-v*2));return Math.max(4,(p(f)+p(m))/2)};
 
 /* ---------- fuel ---------- */
-const FOODS=[["Chicken breast 100 g",31],["Chicken breast 150 g",47],["Chicken thigh 100 g",25],["1 egg",6],["3 eggs",18],["Egg whites 100 g",11],["Greek yogurt 170 g",17],["Milk 250 ml",8],["Whey scoop",24],["Paneer 100 g",18],["Lentils 1 cup",18],["Chickpeas 1 cup",15]];
+const FD=[["Chicken breast 100 g",31,"ac"],["Chicken breast 150 g",47,"ac"],["Chicken thigh 100 g",25,"ac"],["Fish fillet 100 g",22,"a"],["Lean beef 100 g",26,"a"],["1 egg",6,"ace"],["3 eggs",18,"ace"],["Egg whites 100 g",11,"ace"],["Greek yogurt 170 g",17,"acev"],["Milk 250 ml",8,"acev"],["Whey scoop",24,"acev"],["Paneer 100 g",18,"acev"],["Tofu 150 g",14,"acevn"],["Tempeh 100 g",19,"acevn"],["Soy milk 250 ml",7,"acevn"],["Pea protein scoop",24,"acevn"],["Lentils 1 cup",18,"acevn"],["Chickpeas 1 cup",15,"acevn"],["Peanut butter 2 tbsp",7,"acevn"]];
+const GOALTXT={muscle:"Eat around maintenance calories or slightly above, and judge progress by strength, waist measurement and photos, not just the scale.",fat:"For fat loss, keep calories modestly below maintenance (about 300 to 500 kcal a day), keep protein high, and judge progress by waist measurement and photos, not just the scale.",skills:"Eat around maintenance and keep protein steady. Lighter body weight helps with handstands and levers, but don't diet hard."};
+function renderFuelInfo(){
+ const w=PROF.weight;
+ gid("fuelInfo").innerHTML=`<h3 style="font-size:22px">Your protein target: ${TARGET} g a day</h3><p>${w?`At ${w} kg that is about ${(TARGET/w).toFixed(1)} g per kg of body weight (research supports 1.6 to 2.2 g/kg for building muscle). `:""}Over a week that's <b>${TARGET*7} g</b>. ${PROF.manual?"You set this target yourself.":"It's worked out from your weight and goal. Change it in Plan → Edit profile."}</p><p class="muted">Spread it over 3 to 4 meals of 25 to 40 g, with one within 2 hours after training. ${GOALTXT[PROF.goal]||""}</p><p class="muted">This is general guidance, not medical advice. If you have kidney disease or any medical condition, or you're pregnant, check with your doctor before raising your protein intake.</p>`;
+}
+
 function renderFuel(){
+ renderFuelInfo();
  const d=today(),pr=protein(d);
  document.getElementById("bigring").innerHTML=ringSVG(pr/TARGET,"var(--acc)",190,18,`<text x="95" y="92" text-anchor="middle" font-family="Barlow Condensed" font-weight="700" font-size="46" fill="currentColor">${Math.round(pr)} g</text><text x="95" y="118" text-anchor="middle" font-size="14" fill="currentColor" opacity=".6">of ${TARGET} g</text>`)+`<p class="muted" style="margin:6px 0 0">${pr>=TARGET?"Target hit":Math.round(TARGET-pr)+" g to go"}</p>`;
  document.getElementById("foods").innerHTML=FOODS.map(([n,g],i)=>`<button data-food="${i}"><b>+${g} g</b>${esc(n)}</button>`).join("");
@@ -737,7 +833,7 @@ function renderFuel(){
  const f=DAYS[d]?.food||[];
  document.getElementById("foodLog").innerHTML=f.length?f.map((x,i)=>`<div class="flog"><span>${esc(x.n)} · <b>${esc(x.g)} g</b></span><button data-del="${i}" aria-label="Remove">✕</button></div>`).join(""):`<p class="muted">Nothing logged yet today.</p>`;
  const days=Array.from({length:14},(_,i)=>addDays(d,i-13)),vals=days.map(protein),mx=Math.max(TARGET*1.3,...vals);
- document.getElementById("pbars").innerHTML=`<div class="pb"><span class="goalLine" style="bottom:${TARGET/mx*100}%"></span>${vals.map(v=>`<div class="${v>=TARGET?"hit":""}" style="height:${v/mx*100}%" title="${Math.round(v)} g"></div>`).join("")}</div><div class="pbl">${days.map(x=>`<span>${parse(x).getDate()}</span>`).join("")}</div><p class="muted" style="margin:8px 0 0">7-day total: <b>${Math.round(vals.slice(7).reduce((a,b)=>a+b,0))} g</b> of 910 g</p>`;
+ document.getElementById("pbars").innerHTML=`<div class="pb"><span class="goalLine" style="bottom:${TARGET/mx*100}%"></span>${vals.map(v=>`<div class="${v>=TARGET?"hit":""}" style="height:${v/mx*100}%" title="${Math.round(v)} g"></div>`).join("")}</div><div class="pbl">${days.map(x=>`<span>${parse(x).getDate()}</span>`).join("")}</div><p class="muted" style="margin:8px 0 0">7-day total: <b>${Math.round(vals.slice(7).reduce((a,b)=>a+b,0))} g</b> of ${TARGET*7} g</p>`;
 }
 
 /* ---------- progress ---------- */
@@ -764,12 +860,71 @@ function drawLine(svg,pts){
 
 /* ---------- plan ---------- */
 function renderPlan(){
- const order=[2,3,4,5,6,0,1];
- document.getElementById("week").innerHTML=order.map(n=>{const k=DOW[n]||"REST";return `<div class="wd ${k==="REST"?"rest":"train"}"><span>${DN[n]}</span><b>${S[k].t}</b><span>${S[k].s}</span></div>`}).join("");
+ const base=today()<START?START:today(),mon=addDays(base,-ordD(parse(base).getDay()));
+ gid("week").innerHTML=Array.from({length:7},(_,i)=>{const x=addDays(mon,i),k=keyFor(x),n=parse(x).getDay();return `<div class="wd ${k==="REST"?"rest":"train"}"><span>${DN[n]}</span><b>${S[k].t}</b><span>${S[k].s}</span></div>`}).join("");
+ const ph=[];
+ if(GYM&&GYM>START)ph.push(`<div class="ph"><b>${fmtD(START)} – ${fmtD(addDays(GYM,-1))}</b><span>Bodyweight phase</span><p>Bars, floor and bands only. Week 1 also calibrates your starting levels.</p></div><div class="ph"><b>From ${fmtD(GYM)}</b><span>Gym phase</span><p>Squat, Romanian deadlift (RDL), dumbbell press and lat pulldown are added to build strength. Calisthenics still comes first.</p></div>`);
+ else if(GYM)ph.push(`<div class="ph"><b>From ${fmtD(START)}</b><span>Gym + bodyweight</span><p>Squat, Romanian deadlift (RDL), dumbbell press and lat pulldown sit beside your calisthenics. Calisthenics still comes first. Week 1 also calibrates your starting levels.</p></div>`);
+ else ph.push(`<div class="ph"><b>From ${fmtD(START)}</b><span>Bodyweight plan</span><p>Bars, floor and bands only. Week 1 also calibrates your starting levels. Add gym access any time in Edit profile.</p></div>`);
+ ph.push(`<div class="ph"><b>Every 4th week</b><span>Deload + test</span><p>One less set on everything. Your last training day that week is test day: log your max reps and holds.</p></div>`);
+ gid("phases").innerHTML=ph.join("");
+ const GL={muscle:"Build muscle and strength",fat:"Lose fat and get defined",skills:"Learn skills and stay lean"};
+ gid("profCard").innerHTML=`<h3 style="font-size:22px">Your profile</h3><p class="muted">${PROF.name?esc(PROF.name)+" · ":""}${PROF.weight?PROF.weight+" kg · ":""}${GL[PROF.goal]||""} · ${NDAYS} days a week · ${TARGET} g protein a day</p><div class="row"><button class="btn ghost sm" id="editProf">Edit profile</button><button class="btn ghost sm" id="resetAll">Reset all data</button></div>`;
+}
+
+/* ---------- onboarding ---------- */
+let onbMode="new",onbDays=[];
+const dayOrder=[1,2,3,4,5,6,0];
+function drawDays(){gid("o-days").innerHTML=dayOrder.map(n=>`<button type="button" class="dayc${onbDays.includes(n)?" on":""}" data-dw="${n}" aria-pressed="${onbDays.includes(n)}">${DN[n]}</button>`).join("");gid("o-dcount").textContent=onbDays.length+" selected."}
+function syncOnb(){gid("o-gymdw").hidden=gid("o-gym").value!=="date";gid("o-clrw").hidden=document.querySelector("input[name=hq]:checked")?.value!=="yes"}
+function openOnb(mode){
+ onbMode=mode;const p=PROF||{};
+ gid("o-name").value=p.name||"";gid("o-weight").value=p.weight||"";gid("o-goal").value=p.goal||"muscle";gid("o-diet").value=p.diet||"a";
+ gid("o-target").value=p.manual&&p.target?p.target:"";
+ onbDays=p.days?p.days.slice():[1,2,4,5];drawDays();
+ gid("o-start").value=today();
+ const g=p.gym;gid("o-gym").value=!g?"none":g<=today()?"now":"date";gid("o-gymdate").value=g&&g>today()?g:addDays(today(),14);
+ document.querySelectorAll("#onbF [data-new]").forEach(e=>e.hidden=mode!=="new");
+ gid("onbT").textContent=mode==="new"?"Build your plan":"Edit profile";
+ gid("onbI").hidden=mode!=="new";gid("onbCancel").hidden=mode==="new";gid("onbGo").textContent=mode==="new"?"Start my plan":"Save changes";
+ gid("onbErr").textContent="";syncOnb();gid("onb").hidden=false;gid("onb").scrollTop=0;
+}
+const lvlFrom=(c,bps)=>{let i=0;bps.forEach((b,k)=>{if(c>=b)i=k});return i};
+function submitOnb(e){
+ e.preventDefault();
+ const v=id=>gid(id).value.trim(),err=m=>{gid("onbErr").textContent=m;gid("onbErr").scrollIntoView({block:"center"})};
+ const w=+v("o-weight");
+ if(!(w>=35&&w<=250))return err("Enter your weight in kg, between 35 and 250.");
+ if(onbDays.length<3||onbDays.length>5)return err("Pick 3 to 5 training days.");
+ const tg=v("o-target")?+v("o-target"):null;
+ if(tg!==null&&!(tg>=40&&tg<=300))return err("Protein target should be between 40 and 300 g, or leave it empty.");
+ if(onbMode==="new"){
+  if(!gid("o-18").checked)return err("Forge is for adults. Please confirm that you are 18 or older.");
+  const hq=document.querySelector("input[name=hq]:checked")?.value;
+  if(!hq)return err("Please answer the health question.");
+  if(hq==="yes"&&!gid("o-clr").checked)return err("Please check with your doctor before you start. Once they clear you, come back and tick the box.");
+  if(!gid("o-ack").checked)return err("Please tick the box to confirm you understand the safety note.");
+ }
+ const days=onbDays.slice().sort((a,b)=>ordD(a)-ordD(b));
+ let start=PROF?.start;
+ if(onbMode==="new"){start=v("o-start")||today();for(let i=0;i<7&&!days.includes(parse(start).getDay());i++)start=addDays(start,1)}
+ const gs=v("o-gym");let gym=null;
+ if(gs==="now")gym=onbMode==="new"?start:(PROF?.gym&&PROF.gym<=today()?PROF.gym:today());
+ else if(gs==="date"){gym=v("o-gymdate");if(!gym)return err("Pick the date your gym access starts.")}
+ const prof={v:1,legacy:false,name:v("o-name").slice(0,30),weight:w,goal:v("o-goal"),diet:v("o-diet"),days,start,gym,target:tg,manual:tg!==null,ok:true};
+ if(onbMode==="new"){
+  const lv={...DEF_LV,pull:lvlFrom(+v("o-pull")||0,[0,1,4,7,10,13]),push:lvlFrom(+v("o-push")||0,[0,5,10,20,25,35]),squat:(+v("o-squat")||0)<15?0:1,dip:+v("o-dip"),hs:+v("o-hs")};
+  P={v:4,levels:lv,ready:{},miss:{},w:{},gate:{},log:[]};SESS={};DAYS={};
+ }
+ PROF=prof;applyProfile();lsSet();
+ gid("onb").hidden=true;draft=null;viewDate=null;pickKey=null;
+ if(onbMode==="new"){view="today";document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x.dataset.v==="today"));document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-today"))}
+ setSync("Saved on this phone");render();scrollTo(0,0);
 }
 
 /* ---------- master render ---------- */
 function render(){
+ if(!PROF)return;
  renderHero();
  if(view==="today"){renderRings();renderNudges();renderToday()}
  if(view==="skills")renderSkills();
@@ -799,6 +954,7 @@ document.getElementById("tabs").addEventListener("click",e=>{const b=e.target.cl
 document.getElementById("pick").addEventListener("change",e=>{pickKey=e.target.value===keyFor(cur())?null:e.target.value;draft=null;render()});
 document.addEventListener("change",e=>{
  const el=e.target;
+ if(el.id==="o-gym"||el.name==="hq"){syncOnb();return}
  if(el.id==="dPick"){if(el.value&&el.value>=START)goDay(el.value);return}
  if(el.dataset.ex){const id=el.dataset.ex,i=+el.dataset.i;const it=draft.items[id]||(draft.items[id]={sets:[],rating:""});it.sets[i]=el.value===""?"":+el.value;
   const r=rx(id,draft.date);el.classList.toggle("hit",el.value!==""&&+el.value>=r.hi);
@@ -812,6 +968,12 @@ document.addEventListener("change",e=>{
 document.addEventListener("click",e=>{
  const t=e.target;
  const rb=t.closest(".rate button");if(rb){const id=rb.parentElement.dataset.rate;const it=draft.items[id]||(draft.items[id]={sets:[],rating:""});it.rating=it.rating===rb.dataset.v?"":rb.dataset.v;rb.parentElement.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.v===it.rating));persistDraft();return}
+ const dw=t.closest("[data-dw]");if(dw){const n=+dw.dataset.dw,k=onbDays.indexOf(n);if(k>=0)onbDays.splice(k,1);else if(onbDays.length<5)onbDays.push(n);drawDays();return}
+ if(t.id==="editProf"){openOnb("edit");return}
+ if(t.id==="onbCancel"){gid("onb").hidden=true;return}
+ if(t.id==="resetAll"){gid("mbox").innerHTML=`<h2>Reset everything?</h2><p>This deletes your profile, sessions and progress on this phone. Download a backup first if you might want it back.</p><div class="row"><button class="btn" id="doReset">Yes, delete everything</button><button class="btn ghost" id="closeM">Cancel</button></div>`;gid("modal").classList.add("on");return}
+ if(t.id==="doReset"){try{localStorage.removeItem(LS)}catch(e){}location.reload();return}
+ if(t.id==="shareApp"){const u=location.origin+location.pathname;const m=gid("shareMsg");if(navigator.share){navigator.share({title:"Forge",text:"A calisthenics plan and tracker that lives on your phone.",url:u}).catch(()=>{})}else{navigator.clipboard?.writeText(u).then(()=>m.textContent="Link copied").catch(()=>m.textContent=u)}return}
  if(t.id==="finishBtn"){finish();return}
  if(t.id==="dPrev"){const x=addDays(cur(),-1);if(x>=START)goDay(x);return}
  if(t.id==="dNext"){goDay(addDays(cur(),1));return}
@@ -824,7 +986,7 @@ document.addEventListener("click",e=>{
  const db_=t.closest("[data-del]");if(db_){const d=today();day(d).food.splice(+db_.dataset.del,1);saveDay(d);renderFuel();return}
  const nd=t.closest("[data-node]");if(nd){openNode[nd.dataset.node]=+nd.dataset.i;renderSkills();return}
  const gb=t.closest("[data-gate]");if(gb){const id=gb.dataset.gate,nx=P.gate[id];P.gate["ok_"+id+nx]=true;P.levels[id]=nx;P.gate[id]=0;P.log.unshift({date:today(),t:T[id].name,to:"L"+(nx+1)+" "+T[id].lv[nx][0]});saveP();renderSkills();return}
- if(t.id==="copyData"){navigator.clipboard?.writeText(JSON.stringify({P,SESS,DAYS},null,1)).then(()=>document.getElementById("copyMsg").textContent="Copied").catch(()=>document.getElementById("copyMsg").textContent="Copy was blocked by the browser")}
+ if(t.id==="copyData"){navigator.clipboard?.writeText(JSON.stringify({P,SESS,DAYS,PROF},null,1)).then(()=>document.getElementById("copyMsg").textContent="Copied").catch(()=>document.getElementById("copyMsg").textContent="Copy was blocked by the browser")}
 });
 document.getElementById("customF").addEventListener("submit",e=>{e.preventDefault();const n=document.getElementById("cName").value.trim()||"Custom",g=+document.getElementById("cG").value;if(!g)return;const d=today();day(d).food.push({n,g,ts:Date.now()});saveDay(d);document.getElementById("cName").value="";document.getElementById("cG").value="";renderFuel()});
 document.getElementById("checkF").addEventListener("submit",e=>{e.preventDefault();const d=today(),c={};["weight","waist","pullups","pushups","hs","front","mid"].forEach(k=>{const v=document.getElementById("ck-"+k).value;if(v!=="")c[k]=+v});day(d).check={...(DAYS[d].check||{}),...c};saveDay(d);renderProg();renderSkills()});
@@ -836,12 +998,13 @@ document.addEventListener("toggle",e=>{const el=e.target;if(!el.dataset||!el.dat
  if(el.open){openSkill=el.dataset.sk;document.querySelectorAll("details.sk[open]").forEach(x=>{if(x!==el)x.open=false});setTimeout(()=>el.scrollIntoView({block:"start",behavior:"smooth"}),60)}
  else if(openSkill===el.dataset.sk)openSkill=null},true);
 const msg=t=>document.getElementById("copyMsg").textContent=t;
-document.getElementById("expData").onclick=()=>{const b=new Blob([JSON.stringify({app:"forge",v:1,P,SESS,DAYS})],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="forge-backup-"+today()+".json";document.body.appendChild(a);a.click();a.remove();msg("Backup saved to Downloads")};
+document.getElementById("expData").onclick=()=>{const b=new Blob([JSON.stringify({app:"forge",v:1,P,SESS,DAYS,PROF})],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="forge-backup-"+today()+".json";document.body.appendChild(a);a.click();a.remove();msg("Backup saved to Downloads")};
 document.getElementById("impFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!x.P||!x.DAYS)throw 0;applyData(x);lsSet();draft=null;render();msg("Backup restored")}catch(err){msg("That file isn't a Forge backup")}e.target.value=""};
 const nb=document.getElementById("notifBtn"),nm=document.getElementById("notifMsg");
 const nState=()=>{if(!("Notification"in window)){nm.textContent="Not supported here";nb.hidden=true}else if(Notification.permission==="granted"){nm.textContent="Notifications are on";nb.hidden=true}else if(Notification.permission==="denied")nm.textContent="Blocked. Turn them on in Android Settings → Apps → Forge → Notifications"};
 nState();nb.onclick=async()=>{try{await Notification.requestPermission()}catch(e){}nState()};
 if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+gid("onbF").addEventListener("submit",submitOnb);
 load();
 }
 </script>
