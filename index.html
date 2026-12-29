@@ -223,8 +223,9 @@ select,input[type=number],input[type=text]{background:var(--bg);border:1.5px sol
  <div class="card" id="profCard"></div>
  <div class="card"><h3 style="font-size:22px">Notifications</h3><p class="muted">Lets the app alert you when rest is over, even with your screen locked.</p><button class="btn ghost sm" id="notifBtn">Turn on notifications</button> <span id="notifMsg" class="muted"></span></div>
  <div class="card"><h3 style="font-size:22px">Your data</h3><p class="muted">Everything is stored on this phone only. Save a backup file every few weeks, and before you change or reset your phone.</p><div class="row"><button class="btn ghost sm" id="expData">Download backup</button><label class="btn ghost sm" for="impFile" style="display:inline-grid;place-items:center">Restore backup</label><input type="file" id="impFile" accept="application/json,.json" hidden><button class="btn ghost sm" id="copyData">Copy as text</button></div><span id="copyMsg" class="muted"></span></div>
+ <div class="card" id="bakCard"></div>
  <div class="card"><h3 style="font-size:22px">Share Forge</h3><p class="muted">Anyone can open the link, add it to their phone and get their own plan. Their data stays on their phone and never mixes with yours.</p><button class="btn ghost sm" id="shareApp">Share the app link</button> <span id="shareMsg" class="muted"></span></div>
- <p class="muted" style="text-align:center">Forge version 5 · 29 Dec 2026</p>
+ <p class="muted" style="text-align:center">Forge version 6 · 30 Dec 2026</p>
 </section>
 <style>
 .week{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
@@ -592,7 +593,12 @@ let draft=null, view="today", pickKey=null, viewDate=null, openSkill=null;
 
 /* ---------- storage ---------- */
 const lsGet=()=>{try{return JSON.parse(localStorage.getItem(LS)||"null")}catch(e){return null}};
-const lsSet=()=>{try{localStorage.setItem(LS,JSON.stringify({P,SESS,DAYS,PROF}))}catch(e){}};
+let REV=0,STALE=false;
+const lsSet=()=>{try{const raw=localStorage.getItem(LS),cur=raw?JSON.parse(raw):null;if(cur&&(cur.rev||0)>REV){markStale();return}REV=REV+1;localStorage.setItem(LS,JSON.stringify({P,SESS,DAYS,PROF,rev:REV}))}catch(e){}};
+const BK=LS+"-bak";
+function snap(force){try{const raw=localStorage.getItem(LS);if(!raw)return;let a=JSON.parse(localStorage.getItem(BK)||"[]");const now=Date.now();if(a[0]&&(a[0].d===raw||(!force&&now-a[0].t<600000)))return;a.unshift({t:now,d:raw});a=a.slice(0,8);for(;;){try{localStorage.setItem(BK,JSON.stringify(a));break}catch(e){if(a.length<=1)break;a.pop()}}}catch(e){}}
+function markStale(){STALE=true;setSync("Out of date. Reload.");const m=gid("mbox");if(!m)return;m.innerHTML=`<h2>Reload needed</h2><p>Forge was changed in another window or tab, so this one is out of date. Nothing was overwritten. Reload to continue with the latest data.</p><button class="btn" id="doReload">Reload now</button>`;gid("modal").classList.add("on")}
+const toast=m=>{let e=gid("toast");if(!e){e=document.createElement("div");e.id="toast";e.style.cssText="position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#111316;color:#fff;padding:10px 16px;border-radius:99px;z-index:300;font-size:14px;max-width:90vw;text-align:center";document.body.appendChild(e)}e.textContent=m;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2600)};
 const setSync=t=>{document.getElementById("sync").textContent=t};
 function save(){lsSet();setSync("Saved on this phone")}
 const saveP=()=>save("profile/main",P);
@@ -612,7 +618,7 @@ function applyData(x){
 }
 function load(){
  const local=lsGet();
- if(local){applyData(local);lsSet()}
+ if(local){REV=local.rev||0;snap(false);applyData(local);lsSet()}
  try{navigator.storage?.persist?.()}catch(e){}
  draft=null;
  setSync("Saved on this phone");
@@ -626,7 +632,8 @@ const protein=d=>(DAYS[d]?.food||[]).reduce((a,f)=>a+(+f.g||0),0);
 function rx(id,d){
  const t=T[id];
  if(t.gym){const w=P.w[id]??t.w0;let sets=t.sets;if(isDeload(d))sets=Math.max(2,sets-1);return{name:t.name,sets,lo:t.lo,hi:t.hi,unit:"r",q:t.q,cue:t.cue,w,gym:1}}
- const li=Math.min(P.levels[id]||0,t.lv.length-1),L=t.lv[li];
+ const fz=(draft&&draft.date===d&&draft.items[id]&&draft.items[id].level!=null)?draft.items[id].level:SESS[d]?.items?.[id]?.level;
+ const li=Math.min(fz!=null?fz:(P.levels[id]||0),t.lv.length-1),L=t.lv[li];
  let sets=L[1];if(isDeload(d))sets=Math.max(2,sets-1);
  return{name:L[0],sets,lo:L[2],hi:L[3],unit:L[4],q:L[5],cue:L[6],flag:L[7],li,n:t.lv.length};
 }
@@ -753,6 +760,10 @@ function exCard(id,r,d){
 /* ---------- progression ---------- */
 function finish(){
  const d=draft.date,changes=[];
+ snap(true);
+ const prev=SESS[d];
+ if(prev&&prev.done&&prev.pre){for(const id in prev.pre){const q=prev.pre[id];P.levels[id]=q.l;P.ready[id]=q.r;P.miss[id]=q.m;if(q.w!==undefined)P.w[id]=q.w;else delete P.w[id]}P.log=P.log.filter(l=>l.date!==d)}
+ const pre=(prev&&prev.done&&prev.pre)?prev.pre:{};
  for(const id of S[draft.key].items){
   const t=T[id];if(!t)continue;
   if(t.gym&&!gymOn(d))continue;
@@ -760,7 +771,9 @@ function finish(){
   const it=draft.items[id];if(!it)continue;
   const r=rx(id,d),vals=(it.sets||[]).slice(0,r.sets).filter(v=>v!==""&&v!=null).map(Number);
   if(!vals.length)continue;
+  if(!pre[id])pre[id]={l:P.levels[id],r:P.ready[id]||0,m:P.miss[id]||0,w:P.w[id]};
   it.level=r.li;it.name=r.name;it.lo=r.lo;it.hi=r.hi;it.unit=r.unit;
+  if(!t.gym&&r.li!==Math.min(P.levels[id]||0,t.lv.length-1)){changes.push([t.name,"Logged as "+r.name+". Your level was not changed this time","near"]);continue}
   const allTop=vals.length>=r.sets&&vals.every(v=>v>=r.hi);
   const under=vals.filter(v=>v<r.lo).length>=Math.ceil(r.sets/2);
   if(t.gym){
@@ -782,13 +795,14 @@ function finish(){
   }else if(allTop)changes.push([t.name,"Top of range. One more session like this to level up","near"]);
  }
  P.log=P.log.slice(0,80);openNode={};
- draft.done=true;draft.ts=Date.now();
+ draft.done=true;draft.ts=Date.now();draft.pre=pre;
  SESS[d]=JSON.parse(JSON.stringify(draft));
  saveSess(d);saveP();
  showSummary(changes);
  render();
 }
 function showSummary(ch){
+ if(STALE){markStale();return}
  const ws=weekStats(today());
  document.getElementById("mbox").innerHTML=`<h2 class="burst">Session logged</h2><p class="muted">${ws.s}/${NDAYS} sessions this week · streak ${streak()}</p>${ch.length?ch.map(([n,t,k])=>`<div class="up"><i>${k==="up"?"▲":k==="down"?"▼":k==="gate"?"!":"→"}</i><div><b>${esc(n)}</b><br><span class="muted">${esc(t)}</span></div></div>`).join(""):`<p>No level changes this time. Keep hitting your numbers.</p>`}<p style="margin-top:14px"><b>Now:</b> eat 30–40 g of protein within 2 hours.</p><button class="btn" id="closeM" style="margin-top:8px">Done</button>`;
  document.getElementById("modal").classList.add("on");
@@ -875,6 +889,7 @@ function renderPlan(){
  ph.push(`<div class="ph"><b>Every 4th week</b><span>Deload + test</span><p>One less set on everything. Your last training day that week is test day: log your max reps and holds.</p></div>`);
  gid("phases").innerHTML=ph.join("");
  const GL={gain:"Gain muscle",lean:"Get leaner",same:"Stay about the same weight"};
+ try{const a=JSON.parse(localStorage.getItem(BK)||"[]");gid("bakCard").innerHTML=`<h3 style="font-size:22px">Restore points</h3><p class="muted">Forge keeps automatic copies of your data on this phone, taken when you open the app and before each save. If something looks wrong, restore an earlier copy. Your current data is copied first, so you can undo a restore.</p>`+(a.length?a.map((x,i)=>{let n=0;try{n=Object.values(JSON.parse(x.d).SESS||{}).filter(q=>q.done).length}catch(e){}return `<div class="lu"><span>${new Date(x.t).toLocaleString("en-AU",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})} · ${n} session${n===1?"":"s"} logged</span><button class="btn ghost sm" data-restore="${i}">Restore</button></div>`}).join(""):`<p class="muted">No copies yet.</p>`)}catch(e){}
  gid("profCard").innerHTML=`<h3 style="font-size:22px">Your profile</h3><p class="muted">${PROF.name?esc(PROF.name)+" · ":""}${PROF.weight?PROF.weight+" kg · ":""}${GL[PROF.goal]||""} · ${NDAYS} days a week · ${TARGET} g protein a day</p><div class="row"><button class="btn ghost sm" id="editProf">Edit profile</button><button class="btn ghost sm" id="resetAll">Reset all data</button></div>`;
 }
 
@@ -958,7 +973,7 @@ document.getElementById("tAdd").onclick=()=>{tEnd+=30000;tLeft+=30;tTot+=30;tick
 document.getElementById("tSkip").onclick=()=>{clearInterval(tInt);document.getElementById("timer").classList.remove("on")};
 
 /* ---------- events ---------- */
-const persistDraft=()=>{if(!draft)return;if(draft.done||Object.keys(draft.items).length||Object.keys(draft.steps).length){SESS[draft.date]=JSON.parse(JSON.stringify(draft));saveSess(draft.date)}};
+const persistDraft=()=>{if(!draft||STALE)return;if(draft.done||Object.keys(draft.items).length||Object.keys(draft.steps).length){const o=SESS[draft.date];if(o&&o.key!==draft.key&&(o.done||Object.keys(o.items||{}).length))SESS[draft.date+"~"+o.key]=o;snap(false);SESS[draft.date]=JSON.parse(JSON.stringify(draft));saveSess(draft.date)}};
 document.getElementById("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;view=b.dataset.v;document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b));document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+view));scrollTo(0,0);render()});
 document.getElementById("pick").addEventListener("change",e=>{pickKey=e.target.value===keyFor(cur())?null:e.target.value;draft=null;render()});
 document.addEventListener("change",e=>{
@@ -966,7 +981,7 @@ document.addEventListener("change",e=>{
  if(el.id==="o-gym"||el.name==="hq"){syncOnb();return}
  if(el.id==="dPick"){if(el.value&&el.value>=START)goDay(el.value);return}
  if(el.dataset.ex){const id=el.dataset.ex,i=+el.dataset.i;const it=draft.items[id]||(draft.items[id]={sets:[],rating:""});it.sets[i]=el.value===""?"":+el.value;
-  const r=rx(id,draft.date);el.classList.toggle("hit",el.value!==""&&+el.value>=r.hi);
+  const r=rx(id,draft.date);if(it.level==null&&!T[id].gym)it.level=r.li;el.classList.toggle("hit",el.value!==""&&+el.value>=r.hi);
   const card=el.closest(".ex");if(card)card.classList.toggle("done",it.sets.filter(v=>v!==""&&v!=null).length>=r.sets);
   if(el.value!==""&&i<r.sets-1)startTimer(T[id].rest||90,`Rest · then set ${i+2} of ${r.name}`);
   persistDraft();}
@@ -974,10 +989,32 @@ document.addEventListener("change",e=>{
  if(el.dataset.st){const id=el.dataset.st;const a=draft.steps[id]||(draft.steps[id]=[]);a[+el.dataset.i]=el.checked;const card=el.closest(".ex");if(card)card.classList.toggle("done",R[id].steps.every((_,i)=>a[i]));persistDraft()}
  if(el.dataset.cm){const d=cur();day(d)["split_"+el.dataset.cm]=el.value===""?null:+el.value;saveDay(d)}
 });
+let pdT=0;
+document.addEventListener("input",e=>{const el=e.target;if(!draft||el.disabled)return;
+ if(el.dataset.ex){const id=el.dataset.ex,i=+el.dataset.i,it=draft.items[id]||(draft.items[id]={sets:[],rating:""});if(it.level==null&&!T[id].gym)it.level=rx(id,draft.date).li;it.sets[i]=el.value===""?"":+el.value}
+ else if(el.dataset.w){const id=el.dataset.w,it=draft.items[id]||(draft.items[id]={sets:[],rating:""});it.w=+el.value}
+ else return;
+ clearTimeout(pdT);pdT=setTimeout(persistDraft,250)});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)persistDraft()});
+window.addEventListener("pagehide",persistDraft);
+window.addEventListener("storage",e=>{if(e.key===LS)markStale()});
+let backArmed=false;
+try{if(!history.state||history.state.f!==2){history.replaceState({f:1},"");history.pushState({f:2},"")}}catch(e){}
+window.addEventListener("popstate",()=>{
+ persistDraft();
+ const m=gid("modal"),o=gid("onb"),keep=()=>{try{history.pushState({f:2},"")}catch(e){}};
+ if(m.classList.contains("on")&&!STALE){m.classList.remove("on");keep();return}
+ if(!o.hidden&&onbMode==="edit"){o.hidden=true;keep();return}
+ if(view!=="today"){document.querySelector("#tabs button[data-v=today]").click();keep();return}
+ if(!backArmed){backArmed=true;keep();toast("Your entries are saved. Press back again to exit.");setTimeout(()=>backArmed=false,2600);return}
+ history.back();
+});
 document.addEventListener("click",e=>{
  const t=e.target;
  const rb=t.closest(".rate button");if(rb){const id=rb.parentElement.dataset.rate;const it=draft.items[id]||(draft.items[id]={sets:[],rating:""});it.rating=it.rating===rb.dataset.v?"":rb.dataset.v;rb.parentElement.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.v===it.rating));persistDraft();return}
  const dw=t.closest("[data-dw]");if(dw){const n=+dw.dataset.dw,k=onbDays.indexOf(n);if(k>=0)onbDays.splice(k,1);else if(onbDays.length<5)onbDays.push(n);drawDays();return}
+ if(t.id==="doReload"){location.reload();return}
+ const rs=t.closest("[data-restore]");if(rs){const a=JSON.parse(localStorage.getItem(BK)||"[]"),b=a[+rs.dataset.restore];if(b){snap(true);applyData(JSON.parse(b.d));lsSet();draft=null;viewDate=null;gid("modal").classList.remove("on");render();toast("Restored")}return}
  if(t.id==="editProf"){openOnb("edit");return}
  if(t.id==="onbCancel"){gid("onb").hidden=true;return}
  if(t.id==="resetAll"){gid("mbox").innerHTML=`<h2>Reset everything?</h2><p>This deletes your profile, sessions and progress on this phone. Download a backup first if you might want it back.</p><div class="row"><button class="btn" id="doReset">Yes, delete everything</button><button class="btn ghost" id="closeM">Cancel</button></div>`;gid("modal").classList.add("on");return}
@@ -988,7 +1025,7 @@ document.addEventListener("click",e=>{
  if(t.id==="dNext"){goDay(addDays(cur(),1));return}
  if(t.id==="dToday"){goDay(today());return}
  const dc=t.closest(".dchip");if(dc){goDay(dc.dataset.d);return}
- const sl=t.closest("[data-setlvl]");if(sl){const id=sl.dataset.setlvl;P.levels[id]=+sl.dataset.i;P.ready[id]=0;P.miss[id]=0;delete openNode[id];saveP();renderSkills();return}
+ const sl=t.closest("[data-setlvl]");if(sl){const id=sl.dataset.setlvl;[draft,SESS[today()]].forEach(q=>{if(q&&q.items&&q.items[id])delete q.items[id].level});P.levels[id]=+sl.dataset.i;P.ready[id]=0;P.miss[id]=0;delete openNode[id];saveP();renderSkills();return}
  if(t.id==="mobDone"){const d=cur();day(d).mob=true;saveDay(d);render();return}
  if(t.id==="closeM"||t.id==="modal"){document.getElementById("modal").classList.remove("on");return}
  const fb=t.closest("[data-food]");if(fb){const[n,g]=FOODS[+fb.dataset.food];const d=today();day(d).food.push({n,g,ts:Date.now()});saveDay(d);renderFuel();renderHero();return}
