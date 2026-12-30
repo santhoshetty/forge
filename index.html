@@ -225,7 +225,7 @@ select,input[type=number],input[type=text]{background:var(--bg);border:1.5px sol
  <div class="card"><h3 style="font-size:22px">Your data</h3><p class="muted">Everything is stored on this phone only. Save a backup file every few weeks, and before you change or reset your phone.</p><div class="row"><button class="btn ghost sm" id="expData">Download backup</button><label class="btn ghost sm" for="impFile" style="display:inline-grid;place-items:center">Restore backup</label><input type="file" id="impFile" accept="application/json,.json" hidden><button class="btn ghost sm" id="copyData">Copy as text</button></div><span id="copyMsg" class="muted"></span></div>
  <div class="card" id="bakCard"></div>
  <div class="card"><h3 style="font-size:22px">Share Forge</h3><p class="muted">Anyone can open the link, add it to their phone and get their own plan. Their data stays on their phone and never mixes with yours.</p><button class="btn ghost sm" id="shareApp">Share the app link</button> <span id="shareMsg" class="muted"></span></div>
- <p class="muted" style="text-align:center">Forge version 6 · 30 Dec 2026</p>
+ <p class="muted" style="text-align:center">Forge version 7 · 30 Dec 2026</p>
 </section>
 <style>
 .week{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
@@ -778,7 +778,7 @@ function finish(){
   const under=vals.filter(v=>v<r.lo).length>=Math.ceil(r.sets/2);
   if(t.gym){
    const w=+(it.w??r.w);P.w[id]=w;
-   if(allTop){P.w[id]=w+t.inc;changes.push([t.name,`${w} → ${w+t.inc} kg`,"up"]);P.log.unshift({date:d,t:t.name,to:(w+t.inc)+" kg"})}
+   if(allTop){P.w[id]=w+t.inc;changes.push([t.name,`${w} → ${w+t.inc} kg`,"up"]);P.log.unshift({date:d,t:t.name,s:t.name,from:w+" kg",to:(w+t.inc)+" kg"})}
    continue;
   }
   P.ready[id]=P.ready[id]||0;P.miss[id]=P.miss[id]||0;
@@ -787,7 +787,7 @@ function finish(){
    const nx=r.li+1;
    if(nx<t.lv.length){
     if(t.lv[nx][7]==="spot"&&!P.gate["ok_"+id+nx]){P.gate[id]=nx;changes.push([t.name,"Safety check needed to unlock L"+(nx+1),"gate"])}
-    else{P.levels[id]=nx;changes.push([t.name,`L${nx+1}: ${t.lv[nx][0]}`,"up"]);P.log.unshift({date:d,t:t.name,to:"L"+(nx+1)+" "+t.lv[nx][0]})}
+    else{P.levels[id]=nx;changes.push([t.short||t.name,`${r.name} → ${t.lv[nx][0]} (step ${nx+1}). You start it next session.`,"up"]);P.log.unshift({date:d,t:t.name,s:t.short||t.name,from:r.name,to:"L"+(nx+1)+" "+t.lv[nx][0]})}
    }
    P.ready[id]=0;
   }else if(P.miss[id]>=2&&r.li>0){
@@ -866,7 +866,7 @@ function renderProg(){
  const C=[["Max pull-ups","pullups",""],["Max push-ups","pushups",""],["Handstand hold","hs"," s"],["Bodyweight","weight"," kg"],["Waist","waist"," cm"],["Front split gap","front"," cm"],["Middle split gap","mid"," cm"]];
  document.getElementById("charts").innerHTML=C.map(([n,k,u])=>{const s=series(k),last=s.at(-1),first=s[0];const ch=last&&first&&s.length>1?(last.y-first.y):null;return `<div class="chart"><h3>${n}</h3><div class="big">${last?last.y+u:"–"}</div><span class="muted">${ch==null?"Log more check-ins to see a trend":(ch>0?"+":"")+(Math.round(ch*10)/10)+u+" since "+first.x}</span><svg data-chart="${k}"></svg></div>`}).join("");
  document.querySelectorAll("[data-chart]").forEach(svg=>drawLine(svg,series(svg.dataset.chart)));
- document.getElementById("lvlLog").innerHTML=(P.log||[]).length?P.log.slice(0,20).map(l=>`<div class="lu"><span class="muted">${esc(l.date)}</span><span><b>${esc(l.t)}</b> → ${esc(l.to)}</span></div>`).join(""):`<p class="muted">Your level-ups will show up here.</p>`;
+ document.getElementById("lvlLog").innerHTML=(P.log||[]).length?P.log.slice(0,20).map(l=>`<div class="lu"><span class="muted">${esc(l.date)}</span><span><b>${esc(l.s||l.t)}</b>: ${l.from?esc(l.from)+" → ":"now "}${esc(l.to)}</span></div>`).join(""):`<p class="muted">Your level-ups will show up here.</p>`;
  const c=DAYS[d]?.check||{};["weight","waist","pullups","pushups","hs","front","mid"].forEach(k=>{const e=document.getElementById("ck-"+k);if(e&&document.activeElement!==e)e.value=c[k]??""});
 }
 function drawLine(svg,pts){
@@ -1031,7 +1031,7 @@ document.addEventListener("click",e=>{
  const fb=t.closest("[data-food]");if(fb){const[n,g]=FOODS[+fb.dataset.food];const d=today();day(d).food.push({n,g,ts:Date.now()});saveDay(d);renderFuel();renderHero();return}
  const db_=t.closest("[data-del]");if(db_){const d=today();day(d).food.splice(+db_.dataset.del,1);saveDay(d);renderFuel();return}
  const nd=t.closest("[data-node]");if(nd){openNode[nd.dataset.node]=+nd.dataset.i;renderSkills();return}
- const gb=t.closest("[data-gate]");if(gb){const id=gb.dataset.gate,nx=P.gate[id];P.gate["ok_"+id+nx]=true;P.levels[id]=nx;P.gate[id]=0;P.log.unshift({date:today(),t:T[id].name,to:"L"+(nx+1)+" "+T[id].lv[nx][0]});saveP();renderSkills();return}
+ const gb=t.closest("[data-gate]");if(gb){const id=gb.dataset.gate,nx=P.gate[id];P.gate["ok_"+id+nx]=true;P.levels[id]=nx;P.gate[id]=0;P.log.unshift({date:today(),t:T[id].name,s:T[id].short||T[id].name,from:T[id].lv[Math.max(0,nx-1)][0],to:"L"+(nx+1)+" "+T[id].lv[nx][0]});saveP();renderSkills();return}
  if(t.id==="copyData"){navigator.clipboard?.writeText(JSON.stringify({P,SESS,DAYS,PROF},null,1)).then(()=>document.getElementById("copyMsg").textContent="Copied").catch(()=>document.getElementById("copyMsg").textContent="Copy was blocked by the browser")}
 });
 document.getElementById("customF").addEventListener("submit",e=>{e.preventDefault();const n=document.getElementById("cName").value.trim()||"Custom",g=+document.getElementById("cG").value;if(!g)return;const d=today();day(d).food.push({n,g,ts:Date.now()});saveDay(d);document.getElementById("cName").value="";document.getElementById("cG").value="";renderFuel()});
