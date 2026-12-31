@@ -209,6 +209,7 @@ select,input[type=number],input[type=text]{background:var(--bg);border:1.5px sol
 <section class="view" id="v-plan">
  <div class="sec"><h2>Your week</h2><span class="muted">Sessions are about 60 minutes</span></div>
  <div class="week" id="week"></div>
+ <div id="wkNote"></div>
  <div class="sec"><h2>Phases</h2></div>
  <div class="phases" id="phases"></div>
  <div class="sec"><h2>How it adapts</h2></div>
@@ -225,7 +226,7 @@ select,input[type=number],input[type=text]{background:var(--bg);border:1.5px sol
  <div class="card"><h3 style="font-size:22px">Your data</h3><p class="muted">Everything is stored on this phone only. Save a backup file every few weeks, and before you change or reset your phone.</p><div class="row"><button class="btn ghost sm" id="expData">Download backup</button><label class="btn ghost sm" for="impFile" style="display:inline-grid;place-items:center">Restore backup</label><input type="file" id="impFile" accept="application/json,.json" hidden><button class="btn ghost sm" id="copyData">Copy as text</button></div><span id="copyMsg" class="muted"></span></div>
  <div class="card" id="bakCard"></div>
  <div class="card"><h3 style="font-size:22px">Share Forge</h3><p class="muted">Anyone can open the link, add it to their phone and get their own plan. Their data stays on their phone and never mixes with yours.</p><button class="btn ghost sm" id="shareApp">Share the app link</button> <span id="shareMsg" class="muted"></span></div>
- <p class="muted" style="text-align:center">Forge version 7 · 30 Dec 2026</p>
+ <p class="muted" style="text-align:center">Forge version 8 · 31 Dec 2026</p>
 </section>
 <style>
 .week{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
@@ -534,8 +535,21 @@ function applyProfile(){
  FOODS=FD.filter(f=>f[2].includes(DIET));
 }
 const cntT=s=>{const o=ordD(parse(s).getDay());const m0=dIdx(START)-ordD(parse(START).getDay());const wk=Math.round((dIdx(s)-o-m0)/7);return wk*NDAYS+TORD.filter(x=>x<o).length};
-const keyFor=d=>{if(d<START)return"REST";if(!TRAIN.includes(parse(d).getDay()))return"REST";return CYC[(cntT(d)-cntT(START))%CYC.length]};
-const isTestDay=d=>isDeload(d)&&keyFor(d)!=="REST"&&ordD(parse(d).getDay())===TORD[TORD.length-1];
+const keyBase=d=>{if(d<START)return"REST";if(!TRAIN.includes(parse(d).getDay()))return"REST";return CYC[(cntT(d)-cntT(START))%CYC.length]};
+const monOf=d=>addDays(d,-ordD(parse(d).getDay()));
+const keyFor=d=>{const w=P.wk&&P.wk[monOf(d)];return w?(w[d]||"REST"):keyBase(d)};
+const isTestDay=d=>isDeload(d)&&keyFor(d)!=="REST"&&!Array.from({length:6-ordD(parse(d).getDay())},(_,i)=>keyFor(addDays(d,i+1))).some(k=>k!=="REST");
+const dayDiff=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
+function skipPlan(date){
+ const mon=monOf(date),sun=addDays(mon,6);
+ const all=Array.from({length:7},(_,i)=>addDays(mon,i)).map(x=>[x,keyFor(x)]).filter(([x,k])=>k!=="REST");
+ const keep=all.filter(([x])=>x<date),rest=all.filter(([x])=>x>=date),moves=[];let prev=date;
+ for(const [x,k] of rest){let nd=addDays(prev,1);if(x>nd)nd=x;if(nd>sun)return{ok:false,count:rest.length};moves.push({from:x,to:nd,key:k});prev=nd}
+ const map={};keep.forEach(([x,k])=>map[x]=k);moves.forEach(m=>map[m.to]=m.key);
+ return{ok:true,mon,moves,map,left:dayDiff(prev,sun)};
+}
+function slackLeft(d){const mon=monOf(d),sun=addDays(mon,6);let last=null;for(let i=0;i<7;i++){const x=addDays(mon,i);if(keyFor(x)!=="REST")last=x}return last?dayDiff(last,sun):0}
+function canReset(mon){if(!(P.wk&&P.wk[mon]))return false;for(let i=0;i<7;i++){const x=addDays(mon,i);if(sessionDone(x)&&SESS[x].key!==keyBase(x))return false}return true}
 const spotLv=(id,li)=>T[id].lv[li][7]==="spot";
 const EQ={
  hs:li=>li<3?["Wall"]:["Soft grass or open space"],
@@ -587,7 +601,7 @@ function renderDayBar(d){
 }
 const DEF_LV={hs:0,bf:0,pull:1,row:1,push:2,vpush:0,dip:0,lsit:0,hang:0,flag:0,squat:0,power:0,hinge:0,flever:0,planche:0};
 
-let P={v:4,levels:{...DEF_LV},ready:{},miss:{},w:{},gate:{},log:[]};
+let P={v:4,levels:{...DEF_LV},ready:{},miss:{},w:{},gate:{},log:[],wk:{}};
 let SESS={},DAYS={},COACH=null,db=null,loadedOK=false,useLocal=false;
 let draft=null, view="today", pickKey=null, viewDate=null, openSkill=null;
 
@@ -699,6 +713,7 @@ function renderNudges(){
  const stuck=Object.keys(DEF_LV).filter(k=>{if(T[k].unlock&&!T[k].unlock())return false;const last=(P.log||[]).find(l=>l.t===T[k].name);const since=last?last.date:START;return d>=addDays(since,21)&&weekNo(d)>=4});
  if(stuck.length&&Object.keys(SESS).length>6)out.push(`<div class="nudge coach"><b>Coach:</b> ${esc(stuck.slice(0,3).map(k=>T[k].short||T[k].name).join(", "))} ${stuck.length>1?"haven't":"hasn't"} moved in 3 weeks. Watch the form video again, then try slower reps or add one extra set.</div>`);
  if(d<START)out.push(`<div class="nudge">Program starts <b>${fmtD(START)}</b> with ${S[keyFor(START)].t}. Week 1 sets your starting levels, so log honest numbers and rate each move.</div>`);
+ if(P.wk&&P.wk[monOf(d)]&&keyBase(d)!=="REST"&&keyFor(d)==="REST"){const nd=Array.from({length:7},(_,i)=>addDays(monOf(d),i)).find(x=>keyFor(x)===keyBase(d)&&x>d);out.push(`<div class="nudge">You moved today's <b>${S[keyBase(d)].t}</b>${nd?" to <b>"+fmtD(nd)+"</b>":""}. Today is a recovery day. Your streak is safe.</div>`)}
  const y=addDays(d,-1);
  if(y>=START&&keyFor(y)!=="REST"&&!sessionDone(y))out.push(`<div class="nudge">You missed <b>${S[keyFor(y)].t}</b> yesterday. You can do it today using the session picker, or tomorrow on your rest day.</div>`);
  const pr=protein(d),left=TARGET-pr;
@@ -734,7 +749,9 @@ function renderToday(){
  else html+=`<div class="finish"><button class="btn" id="mobDone">${DAYS[d]?.mob?"Recovery done":"Mark recovery done"}</button></div>`;
  const fut=d>today(),past=d<today();
  const banner=fut?`<div class="nudge coach"><b>Preview.</b> This uses your current levels, which can change after the sessions before this day. You can log sets once the day arrives.</div>`:past?`<div class="nudge"><b>${DN[parse(d).getDay()]} ${parse(d).getDate()}</b> is in the past. Anything you log here counts for that day.</div>`:"";
- document.getElementById("sessBody").innerHTML=banner+html;
+ const hasEntries=!!(SESS[d]&&(SESS[d].done||Object.keys(SESS[d].items||{}).length))||Object.keys(draft.items).length>0;
+ const sk=(d>=today()&&keyFor(d)!=="REST"&&k===keyFor(d)&&!hasEntries)?`<div class="finish" style="margin:0 0 12px"><button class="btn ghost sm" id="skipBtn" data-skip="${d}">Can't train this day? Skip it</button><span class="muted" style="align-self:center">${slackLeft(d)} skip${slackLeft(d)===1?"":"s"} left this week</span></div>`:"";
+ document.getElementById("sessBody").innerHTML=banner+sk+html;
  if(fut)document.querySelectorAll("#sessBody input,#sessBody .rate button,#sessBody #finishBtn,#sessBody #mobDone").forEach(e=>{e.disabled=true});
 }
 function routineCard(id,d){
@@ -882,6 +899,7 @@ function drawLine(svg,pts){
 function renderPlan(){
  const base=today()<START?START:today(),mon=addDays(base,-ordD(parse(base).getDay()));
  gid("week").innerHTML=Array.from({length:7},(_,i)=>{const x=addDays(mon,i),k=keyFor(x),n=parse(x).getDay();return `<div class="wd ${k==="REST"?"rest":"train"}"><span>${DN[n]}</span><b>${S[k].t}</b><span>${S[k].s}</span></div>`}).join("");
+ {const mon=monOf(today()<START?START:today());gid("wkNote").innerHTML=P.wk&&P.wk[mon]?`<p class="muted" style="margin:10px 0 0">You moved some days this week.${canReset(mon)?` <button class="btn ghost sm" id="resetWk" data-mon="${mon}">Restore the normal week</button>`:""}</p>`:""}
  const ph=[];
  if(GYM&&GYM>START)ph.push(`<div class="ph"><b>${fmtD(START)} – ${fmtD(addDays(GYM,-1))}</b><span>Bodyweight phase</span><p>Bars, floor and bands only. Week 1 also calibrates your starting levels.</p></div><div class="ph"><b>From ${fmtD(GYM)}</b><span>Gym phase</span><p>Squat, Romanian deadlift (RDL), dumbbell press and lat pulldown are added to build strength. Calisthenics still comes first.</p></div>`);
  else if(GYM)ph.push(`<div class="ph"><b>From ${fmtD(START)}</b><span>Gym + bodyweight</span><p>Squat, Romanian deadlift (RDL), dumbbell press and lat pulldown sit beside your calisthenics. Calisthenics still comes first. Week 1 also calibrates your starting levels.</p></div>`);
@@ -938,7 +956,7 @@ function submitOnb(e){
  const prof={v:1,legacy:false,name:v("o-name").slice(0,30),weight:w,height:h,age:ag,sex:sx,goal,diet:v("o-diet"),days,start,gym,target:tg,manual:tg!==null,ok:true};
  if(onbMode==="new"){
   const lv={...DEF_LV,pull:lvlFrom(+v("o-pull")||0,[0,1,4,7,10,13]),push:lvlFrom(+v("o-push")||0,[0,5,10,20,25,35]),squat:(+v("o-squat")||0)<15?0:1,dip:+v("o-dip"),hs:+v("o-hs")};
-  P={v:4,levels:lv,ready:{},miss:{},w:{},gate:{},log:[]};SESS={};DAYS={};
+  P={v:4,levels:lv,ready:{},miss:{},w:{},gate:{},log:[],wk:{}};SESS={};DAYS={};
  }
  PROF=prof;applyProfile();lsSet();
  gid("onb").hidden=true;draft=null;viewDate=null;pickKey=null;
@@ -1014,6 +1032,11 @@ document.addEventListener("click",e=>{
  const rb=t.closest(".rate button");if(rb){const id=rb.parentElement.dataset.rate;const it=draft.items[id]||(draft.items[id]={sets:[],rating:""});it.rating=it.rating===rb.dataset.v?"":rb.dataset.v;rb.parentElement.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.v===it.rating));persistDraft();return}
  const dw=t.closest("[data-dw]");if(dw){const n=+dw.dataset.dw,k=onbDays.indexOf(n);if(k>=0)onbDays.splice(k,1);else if(onbDays.length<5)onbDays.push(n);drawDays();return}
  if(t.id==="doReload"){location.reload();return}
+ if(t.id==="skipBtn"){const d=t.dataset.skip,pl=skipPlan(d),nm=x=>fmtD(x);
+  gid("mbox").innerHTML=pl.ok?`<h2>Skip ${nm(d)}?</h2><p>Your sessions this week move down so nothing is lost and your streak stays safe:</p><ul style="margin:8px 0 12px;padding-left:20px">${pl.moves.map(m=>`<li>${S[m.key].t}: ${nm(m.from)} → <b>${nm(m.to)}</b></li>`).join("")}</ul><p class="muted">After this you can skip ${pl.left} more time${pl.left===1?"":"s"} this week. All ${NDAYS} sessions still need to be done by Sunday.</p><div class="row"><button class="btn" id="doSkip" data-skip="${d}">Yes, skip it</button><button class="btn ghost" id="closeM">Cancel</button></div>`:`<h2>Can't skip this one</h2><p>You have ${pl.count} session${pl.count===1?"":"s"} left this week and no spare days. All ${NDAYS} sessions must be finished by Sunday. You can train a shorter session instead, or train today and skip a later day if one is free.</p><div class="row"><button class="btn" id="closeM">OK</button></div>`;
+  gid("modal").classList.add("on");return}
+ if(t.id==="doSkip"){const pl=skipPlan(t.dataset.skip);if(pl.ok){snap(true);P.wk=P.wk||{};P.wk[pl.mon]=pl.map;const keys=Object.keys(P.wk).sort();while(keys.length>10)delete P.wk[keys.shift()];saveP();draft=null;gid("modal").classList.remove("on");render();toast("Moved. Your streak is safe.")}return}
+ if(t.id==="resetWk"){const m=t.dataset.mon;if(canReset(m)){snap(true);delete P.wk[m];saveP();draft=null;render();toast("Normal week restored")}return}
  const rs=t.closest("[data-restore]");if(rs){const a=JSON.parse(localStorage.getItem(BK)||"[]"),b=a[+rs.dataset.restore];if(b){snap(true);applyData(JSON.parse(b.d));lsSet();draft=null;viewDate=null;gid("modal").classList.remove("on");render();toast("Restored")}return}
  if(t.id==="editProf"){openOnb("edit");return}
  if(t.id==="onbCancel"){gid("onb").hidden=true;return}
